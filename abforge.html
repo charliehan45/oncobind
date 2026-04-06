@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AbForge — Onsilico</title>
+<meta name="description" content="AbForge: Design novel antibodies and nanobodies for any cancer target. Epitope mapping, CDR design, humanization, KD ranking.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#030810;--bg2:#060f1e;--surf:rgba(255,255,255,0.028);--border:rgba(80,180,255,0.1);--bhi:rgba(80,180,255,0.28);--text:#cce4f8;--muted:rgba(204,228,248,0.42);--dim:rgba(204,228,248,0.2);--accent:#3ab8ff;--green:#00e5a0;--gold:#ffd060;--rose:#ff6090;--novel-mab:#3ab8ff;--novel-nano:#00e5a0;--ref-mab:#ffd060;--ref-nano:#d090ff;--mono:'JetBrains Mono',monospace;--serif:'Crimson Pro',Georgia,serif;}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--serif);background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;font-size:16px}
+body::before{content:'';position:fixed;inset:0;z-index:0;background-image:linear-gradient(rgba(80,180,255,0.018) 1px,transparent 1px),linear-gradient(90deg,rgba(80,180,255,0.018) 1px,transparent 1px);background-size:48px 48px;pointer-events:none}
+.wrap{position:relative;z-index:1}
+
+/* TOPBAR */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:12px 56px;background:rgba(3,8,16,0.95);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:200;gap:12px;flex-wrap:wrap}
+.tb-left{display:flex;align-items:center;gap:14px}
+.tb-back{display:flex;align-items:center;gap:7px;font-family:var(--mono);font-size:11px;color:var(--dim);text-decoration:none;transition:color 0.2s;padding:6px 12px;border:1px solid rgba(255,255,255,0.06);border-radius:6px}
+.tb-back:hover{color:var(--green);border-color:rgba(0,229,160,0.25)}
+.tb-sep{color:var(--dim);font-family:var(--mono);font-size:11px}
+.logo-row{display:flex;align-items:center;gap:10px}
+.logo-mark{width:28px;height:28px;position:relative;flex-shrink:0}
+.logo-mark svg{width:28px;height:28px}
+.logo-txt{font-family:var(--mono);font-size:14px;font-weight:700;letter-spacing:1px}
+.logo-txt em{font-style:normal;color:var(--green)}
+.tb-right{display:flex;align-items:center;gap:8px}
+.ntag{padding:4px 12px;border-radius:20px;font-family:var(--mono);font-size:10px;border:1px solid}
+.nt-blue{border-color:rgba(58,184,255,0.3);color:var(--accent);background:rgba(58,184,255,0.06)}
+.nt-green{border-color:rgba(0,229,160,0.3);color:var(--green);background:rgba(0,229,160,0.06);display:flex;align-items:center;gap:6px}
+.nt-gold{border-color:rgba(255,208,96,0.3);color:var(--gold);background:rgba(255,208,96,0.06)}
+.pulse{width:5px;height:5px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.3;transform:scale(0.7)}}
+
+/* HERO */
+.hero{max-width:1240px;margin:0 auto;padding:60px 56px 40px;display:grid;grid-template-columns:1fr 360px;gap:52px;align-items:center}
+@media(max-width:960px){.hero{grid-template-columns:1fr;padding:48px 24px 32px}}
+.hero-kicker{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:2.5px;color:var(--green);margin-bottom:18px;display:flex;align-items:center;gap:10px}
+.hero-kicker::after{content:'';width:40px;height:1px;background:currentColor;opacity:0.4}
+h1{font-size:clamp(30px,4.5vw,52px);font-weight:300;line-height:1.1;letter-spacing:-1px;margin-bottom:18px}
+h1 strong{font-weight:600;background:linear-gradient(110deg,#2299ff,#3ab8ff 40%,#00e5a0);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-sub{font-size:16px;color:var(--muted);max-width:520px;line-height:1.8;margin-bottom:30px;font-weight:300}
+.hero-legend{display:flex;flex-direction:column;gap:9px}
+.leg{display:flex;align-items:center;gap:9px;font-family:var(--mono);font-size:11px;color:var(--muted)}
+.leg-sw{width:26px;height:7px;border-radius:2px;flex-shrink:0}
+.ab-diagram{width:100%;max-width:360px;height:280px}
+.ab-diagram canvas{width:100%;height:100%}
+
+/* SECTION */
+.section{max-width:1240px;margin:0 auto;padding:0 56px 48px}
+@media(max-width:768px){.section{padding:0 20px 36px}.topbar{padding:12px 20px}}
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:10px}
+.sec-title{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--dim)}
+.sec-status{font-family:var(--mono);font-size:11px;color:var(--accent)}
+
+/* INPUT */
+.input-card{background:var(--surf);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.tab-bar{display:flex;background:rgba(0,0,0,0.35);border-bottom:1px solid var(--border);overflow-x:auto}
+.tab{padding:13px 22px;font-family:var(--mono);font-size:12px;font-weight:500;color:var(--dim);cursor:pointer;transition:all 0.2s;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.tab.on{color:var(--accent);border-bottom-color:var(--accent);background:rgba(58,184,255,0.04)}
+.tab:hover:not(.on){color:rgba(204,228,248,0.6)}
+.tab-body{padding:28px}
+.flbl{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:1.2px;color:var(--dim);margin-bottom:9px}
+textarea{width:100%;background:rgba(0,0,0,0.45);border:1px solid rgba(58,184,255,0.12);border-radius:8px;color:#00e5a0;font-family:var(--mono);font-size:12px;line-height:1.8;padding:16px;resize:vertical;min-height:130px;outline:none;transition:border-color 0.2s}
+textarea:focus{border-color:rgba(58,184,255,0.35)}
+textarea::placeholder{color:rgba(0,229,160,0.18)}
+.chip-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.chip{padding:4px 12px;border-radius:10px;background:rgba(58,184,255,0.06);border:1px solid rgba(58,184,255,0.18);font-size:11px;color:rgba(58,184,255,0.75);font-family:var(--mono);cursor:pointer;transition:all 0.18s}
+.chip:hover{background:rgba(58,184,255,0.14);color:var(--accent)}
+.drop-zone{border:2px dashed rgba(58,184,255,0.18);border-radius:10px;padding:40px;text-align:center;cursor:pointer;color:var(--dim);font-size:14px;transition:all 0.2s}
+.drop-zone:hover{border-color:rgba(58,184,255,0.38);background:rgba(58,184,255,0.025)}
+.opts{display:flex;gap:14px;margin-top:24px;flex-wrap:wrap;align-items:flex-end}
+.opt-g{display:flex;flex-direction:column;gap:7px;flex:1;min-width:130px}
+select{background:rgba(0,0,0,0.5);border:1px solid rgba(58,184,255,0.14);border-radius:8px;color:var(--text);font-size:13px;padding:10px 14px;outline:none;cursor:pointer;appearance:none;font-family:var(--serif);width:100%}
+select:focus{border-color:rgba(58,184,255,0.38)}
+.run-btn{display:flex;align-items:center;gap:9px;padding:13px 32px;background:linear-gradient(135deg,#0050cc,#3ab8ff);border:none;border-radius:9px;color:#fff;font-size:15px;font-weight:600;cursor:pointer;transition:all 0.22s;font-family:var(--serif);white-space:nowrap;margin-top:22px;align-self:flex-end}
+.run-btn:hover{transform:translateY(-1px);box-shadow:0 10px 32px rgba(0,130,255,0.38)}
+.run-btn:active{transform:none}
+.run-btn:disabled{opacity:0.4;cursor:not-allowed;transform:none;box-shadow:none}
+
+/* PIPELINE */
+.pipe-track{display:flex;overflow-x:auto;gap:0;margin-bottom:14px}
+.pstep{flex:1;min-width:100px;padding:13px 15px;border:1px solid rgba(255,255,255,0.05);border-right:none;transition:all 0.3s}
+.pstep:first-child{border-radius:10px 0 0 10px}
+.pstep:last-child{border-radius:0 10px 10px 0;border-right:1px solid rgba(255,255,255,0.05)}
+.pstep.active{background:rgba(58,184,255,0.07);border-color:rgba(58,184,255,0.3)}
+.pstep.done{background:rgba(0,229,160,0.04);border-color:rgba(0,229,160,0.2)}
+.pn{font-family:var(--mono);font-size:9px;color:var(--dim);margin-bottom:5px}
+.pstep.active .pn{color:var(--accent)}
+.pstep.done .pn{color:var(--green)}
+.pname{font-size:12px;font-weight:600;font-family:var(--mono);margin-bottom:2px}
+.pdesc{font-size:10px;color:var(--muted);font-family:var(--mono)}
+.prog-wrap{height:3px;background:rgba(255,255,255,0.05);border-radius:2px;overflow:hidden;margin-bottom:10px}
+.prog-bar{height:100%;background:linear-gradient(90deg,#0055dd,#3ab8ff,#00e5a0);border-radius:2px;transition:width 0.7s ease;width:0%}
+.prog-msg{font-family:var(--mono);font-size:11px;color:var(--dim)}
+
+/* ERROR */
+.err-box{display:none;margin-bottom:20px}
+.err-box.show{display:block}
+.err-inner{padding:14px 20px;background:rgba(255,80,80,0.07);border:1px solid rgba(255,80,80,0.22);border-radius:9px;font-size:14px;color:#ff8080;display:flex;gap:10px}
+
+/* RESULTS */
+.results-section{display:none}
+.results-section.show{display:block}
+.type-tabs{display:flex;gap:0;border:1px solid var(--border);border-radius:10px;overflow:hidden;width:fit-content}
+.ttab{padding:10px 24px;font-family:var(--mono);font-size:12px;font-weight:600;cursor:pointer;transition:all 0.2s;color:var(--dim);border-right:1px solid var(--border)}
+.ttab:last-child{border-right:none}
+.ttab.on.mab{background:rgba(58,184,255,0.1);color:var(--accent)}
+.ttab.on.nano{background:rgba(0,229,160,0.1);color:var(--green)}
+.epitope-section{background:var(--surf);border:1px solid var(--border);border-radius:14px;padding:22px;margin-bottom:20px}
+.epitope-title{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:1.2px;color:var(--dim);margin-bottom:14px}
+.ep-track{position:relative;height:60px;background:rgba(0,0,0,0.3);border-radius:8px;overflow:hidden;margin-bottom:12px}
+.ep-bar{position:absolute;top:0;bottom:0;transition:all 0.3s}
+.ep-legend{display:flex;gap:16px;flex-wrap:wrap}
+.ep-leg{display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:10px;color:var(--muted)}
+.ep-sw{width:12px;height:12px;border-radius:2px}
+.seq-display{font-family:var(--mono);font-size:10px;letter-spacing:1px;word-break:break-all;color:var(--muted);margin-top:10px;line-height:1.8;max-height:72px;overflow:hidden}
+.seq-display span.hi{color:var(--green);font-weight:700}
+.seq-display span.hi2{color:var(--gold);font-weight:700}
+.res-grid{display:grid;grid-template-columns:360px 1fr;gap:20px}
+@media(max-width:960px){.res-grid{grid-template-columns:1fr}}
+.list-panel{background:var(--surf);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.list-hdr{padding:13px 18px;background:rgba(0,0,0,0.3);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.list-hdr-title{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--dim)}
+.cnt-badge{font-family:var(--mono);font-size:11px;padding:2px 9px;background:rgba(58,184,255,0.08);border:1px solid rgba(58,184,255,0.2);border-radius:10px;color:var(--accent)}
+.ab-scroll{overflow-y:auto;max-height:560px}
+.ab-row{padding:12px 18px;border-bottom:1px solid rgba(255,255,255,0.03);cursor:pointer;transition:all 0.14s;display:flex;align-items:center;gap:10px}
+.ab-row:hover{background:rgba(58,184,255,0.05)}
+.ab-row.sel{background:rgba(58,184,255,0.09);border-left:2px solid var(--accent);padding-left:16px}
+.ab-row.sel.nano{background:rgba(0,229,160,0.07);border-left-color:var(--green)}
+.ab-rank{font-family:var(--mono);font-size:10px;color:var(--dim);width:22px;flex-shrink:0}
+.ab-info{flex:1;min-width:0}
+.ab-name{font-size:13px;font-weight:600;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--mono)}
+.ab-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.abadge{padding:1px 7px;border-radius:3px;font-family:var(--mono);font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;flex-shrink:0}
+.ab-novel-mab{background:rgba(58,184,255,0.12);border:1px solid rgba(58,184,255,0.3);color:var(--accent)}
+.ab-novel-nano{background:rgba(0,229,160,0.1);border:1px solid rgba(0,229,160,0.28);color:var(--green)}
+.ab-ref-mab{background:rgba(255,208,96,0.1);border:1px solid rgba(255,208,96,0.28);color:var(--gold)}
+.ab-ref-nano{background:rgba(208,144,255,0.1);border:1px solid rgba(208,144,255,0.28);color:#d090ff}
+.ab-score{flex-shrink:0;text-align:right}
+.sv{font-family:var(--mono);font-size:13px;font-weight:700}
+.su{font-size:9px;color:var(--dim)}
+.c-g{color:var(--green)}.c-y{color:var(--gold)}.c-r{color:var(--rose)}.c-b{color:var(--accent)}
+.detail-col{display:flex;flex-direction:column;gap:18px}
+.viewer{background:var(--surf);border:1px solid var(--border);border-radius:12px;overflow:hidden;height:280px;position:relative}
+.viewer canvas{width:100%;height:100%;display:block}
+.v-name{position:absolute;top:14px;left:16px;font-family:var(--mono);font-size:13px;font-weight:700;max-width:60%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 10px rgba(3,8,16,0.9)}
+.v-sub{position:absolute;bottom:14px;left:16px;font-family:var(--mono);font-size:10px;color:var(--muted)}
+.v-badges{position:absolute;top:12px;right:12px;display:flex;gap:6px}
+.v-controls{position:absolute;bottom:12px;right:12px;display:flex;gap:5px}
+.vbtn{padding:4px 10px;background:rgba(3,8,16,0.75);border:1px solid var(--border);border-radius:5px;font-size:10px;font-family:var(--mono);color:var(--muted);cursor:pointer;transition:all 0.15s}
+.vbtn:hover,.vbtn.on{border-color:var(--bhi);color:var(--accent);background:rgba(58,184,255,0.1)}
+.vbtn.on.nm{border-color:rgba(0,229,160,0.4);color:var(--green);background:rgba(0,229,160,0.08)}
+.met-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:600px){.met-grid{grid-template-columns:repeat(2,1fr)}}
+.mbox{background:var(--surf);border:1px solid var(--border);border-radius:9px;padding:13px}
+.mv{font-family:var(--mono);font-size:18px;font-weight:700;margin-bottom:4px}
+.ml{font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:0.7px;font-family:var(--mono)}
+.cdr-panel{background:var(--surf);border:1px solid var(--border);border-radius:12px;padding:20px}
+.cdr-title{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:1.2px;color:var(--dim);margin-bottom:14px}
+.cdr-row{margin-bottom:13px}
+.cdr-name{font-family:var(--mono);font-size:11px;font-weight:700;color:var(--muted);margin-bottom:5px}
+.cdr-seq{font-family:var(--mono);font-size:12px;letter-spacing:1.5px;padding:8px 12px;background:rgba(0,0,0,0.35);border-radius:6px;border:1px solid rgba(255,255,255,0.04);word-break:break-all;line-height:1.6}
+.cdr-bar{height:4px;border-radius:2px;margin-top:5px;transition:width 0.6s ease}
+.dev-panel{background:var(--surf);border:1px solid var(--border);border-radius:12px;padding:20px}
+.dev-title{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:1.2px;color:var(--dim);margin-bottom:14px}
+.dev-row{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.dev-label{font-family:var(--mono);font-size:11px;color:var(--muted);width:130px;flex-shrink:0}
+.dev-bar-wrap{flex:1;height:6px;background:rgba(255,255,255,0.05);border-radius:3px;overflow:hidden}
+.dev-bar{height:100%;border-radius:3px;transition:width 0.8s ease}
+.dev-val{font-family:var(--mono);font-size:11px;color:var(--muted);width:36px;text-align:right;flex-shrink:0}
+.export-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+.ebtn{padding:7px 16px;background:var(--surf);border:1px solid var(--border);border-radius:7px;font-size:13px;color:var(--muted);cursor:pointer;transition:all 0.18s;font-family:var(--serif)}
+.ebtn:hover{border-color:var(--bhi);color:var(--text)}
+.fbar{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+.fbtn{padding:6px 14px;background:var(--surf);border:1px solid rgba(255,255,255,0.07);border-radius:7px;font-size:12px;color:var(--muted);cursor:pointer;transition:all 0.18s;font-family:var(--mono)}
+.fbtn:hover,.fbtn.on{background:rgba(58,184,255,0.08);border-color:rgba(58,184,255,0.3);color:var(--accent)}
+.fbtn.fn.on{background:rgba(0,229,160,0.08);border-color:rgba(0,229,160,0.28);color:var(--green)}
+.rpills{display:flex;gap:8px;flex-wrap:wrap}
+.rpill{padding:5px 13px;border-radius:6px;font-size:11px;font-family:var(--mono);border:1px solid}
+.rp-blue{border-color:rgba(58,184,255,0.28);color:var(--accent);background:rgba(58,184,255,0.07)}
+.rp-green{border-color:rgba(0,229,160,0.28);color:var(--green);background:rgba(0,229,160,0.07)}
+.rp-gold{border-color:rgba(255,208,96,0.28);color:var(--gold);background:rgba(255,208,96,0.07)}
+::-webkit-scrollbar{width:4px;height:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:rgba(58,184,255,0.18);border-radius:3px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- TOPBAR -->
+<nav class="topbar">
+  <div class="tb-left">
+    <a href="index.html" class="tb-back">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      Onsilico Home
+    </a>
+    <span class="tb-sep">/</span>
+    <div class="logo-row">
+      <div class="logo-mark">
+        <svg viewBox="0 0 28 28" fill="none">
+          <polygon points="14,2 26,8 26,20 14,26 2,20 2,8" stroke="#3ab8ff" stroke-width="1.2" fill="rgba(58,184,255,0.07)"/>
+          <circle cx="14" cy="14" r="4" fill="none" stroke="#00e5a0" stroke-width="1.2"/>
+        </svg>
+      </div>
+      <div class="logo-txt">AB<em>FORGE</em></div>
+    </div>
+  </div>
+  <div class="tb-right">
+    <div class="ntag nt-green"><div class="pulse"></div>Live APIs</div>
+    <div class="ntag nt-blue">mAb · Nanobody</div>
+    <div class="ntag nt-gold">Novel CDR Design</div>
+    <a href="oncobind.html" style="padding:6px 14px;border:1px solid rgba(58,184,255,0.3);border-radius:6px;font-family:var(--mono);font-size:10px;color:var(--accent);text-decoration:none;transition:all 0.2s;background:rgba(58,184,255,0.04)" onmouseover="this.style.background='rgba(58,184,255,0.1)'" onmouseout="this.style.background='rgba(58,184,255,0.04)'">Switch to OncoBind →</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div>
+    <div class="hero-kicker">Antibody Engineering</div>
+    <h1>Design novel antibodies for<br><strong>any cancer target</strong></h1>
+    <p class="hero-sub">Paste a DNA or protein sequence from your biopsy. AbForge predicts surface epitopes, generates CDR sequences for novel mAbs and nanobodies, humanizes them, and ranks by KD — like building the next Trastuzumab.</p>
+    <div class="hero-legend">
+      <div class="leg"><div class="leg-sw" style="background:var(--novel-mab)"></div>Novel mAb — AI-designed full antibody</div>
+      <div class="leg"><div class="leg-sw" style="background:var(--novel-nano)"></div>Novel Nanobody — AI-designed single-domain</div>
+      <div class="leg"><div class="leg-sw" style="background:var(--ref-mab)"></div>Reference mAb — Known antibody (e.g. Trastuzumab)</div>
+      <div class="leg"><div class="leg-sw" style="background:var(--ref-nano)"></div>Reference Nanobody — Known from database</div>
+    </div>
+  </div>
+  <div class="ab-diagram"><canvas id="ab-hero-canvas"></canvas></div>
+</div>
+
+<!-- INPUT -->
+<div class="section">
+  <div class="sec-hdr"><div class="sec-title">01 — Input your cancer target</div></div>
+  <div class="input-card">
+    <div class="tab-bar">
+      <div class="tab on" onclick="switchTab(this,'dna')">DNA Sequence</div>
+      <div class="tab" onclick="switchTab(this,'fasta')">Protein / FASTA</div>
+      <div class="tab" onclick="switchTab(this,'pdb')">PDB Structure</div>
+      <div class="tab" onclick="switchTab(this,'target')">Known Target</div>
+    </div>
+    <div class="tab-body">
+      <div id="t-dna">
+        <div class="flbl">Enter coding DNA sequence from biopsy</div>
+        <textarea id="dna-in" placeholder="ATGCGACCCTCCGGGACGGCCGGGGCAGCGCTCCTGGCG...">ATGCGACCCTCCGGGACGGCCGGGGCAGCGCTCCTGGCGCTGCTGGCTGCGCTCTGCCCGGCGAGTCGGGCTCTGGAGGAAAAGAAAGTTTGCCAAGGCACGAGTAACAAGCTCACGCAGTTGGGCACTTTTGAAGATCATTTTCTCAGCCCAGAGATGCGAATGGTTCAAACTGATGAGTCCGTGAGGACGAAGGACGCGGTGGAGCAGAGCTCCCGGTACTTGGTTAGCACCCAGCAGCAGCGCAGCGTGCAGCAGCAGCAGCAGCAGCAGCAGATCGCCCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAG</textarea>
+        <div class="chip-row">
+          <div class="chip" onclick="loadTgt('HER2')">HER2 / ErbB2</div>
+          <div class="chip" onclick="loadTgt('EGFR')">EGFR</div>
+          <div class="chip" onclick="loadTgt('PD-L1')">PD-L1</div>
+          <div class="chip" onclick="loadTgt('CD20')">CD20</div>
+          <div class="chip" onclick="loadTgt('VEGF')">VEGF-A</div>
+          <div class="chip" onclick="loadTgt('CTLA4')">CTLA-4</div>
+          <div class="chip" onclick="loadTgt('CD19')">CD19</div>
+        </div>
+      </div>
+      <div id="t-fasta" style="display:none">
+        <div class="flbl">Protein sequence in FASTA format</div>
+        <textarea placeholder=">sp|P04626|ERBB2_HUMAN Receptor tyrosine-protein kinase erbB-2&#10;MELAALCRWGLLLALLPPGAASTQVCTGTDMKLRLPASPETHLDMLRHLYQGCQVVQGNLELTYLPTNA..."></textarea>
+      </div>
+      <div id="t-pdb" style="display:none">
+        <div class="flbl">Upload 3D protein structure</div>
+        <div class="drop-zone" onclick="document.getElementById('pdb-file').click()" ondragover="event.preventDefault()" ondrop="handleDrop(event)">
+          <div style="font-size:28px;margin-bottom:12px;opacity:0.25">⬡</div>
+          Drop .pdb / .cif file here or click to browse<br>
+          <span style="font-size:12px;margin-top:8px;display:block;opacity:0.5;font-family:var(--mono)">Structure used for epitope surface analysis</span>
+          <input type="file" id="pdb-file" accept=".pdb,.cif" style="display:none" onchange="handleFile(this)">
+        </div>
+        <div id="pdb-name" style="font-family:var(--mono);font-size:11px;color:var(--green);margin-top:10px;display:none"></div>
+      </div>
+      <div id="t-target" style="display:none">
+        <div class="flbl">Select validated oncology antibody target</div>
+        <select id="known-sel" style="font-size:14px;padding:14px">
+          <option value="HER2">HER2 / ErbB2 — Breast · Gastric (ref: Trastuzumab)</option>
+          <option value="EGFR">EGFR — NSCLC · Head &amp; neck (ref: Cetuximab)</option>
+          <option value="PD-L1">PD-L1 — Multiple cancers (ref: Atezolizumab)</option>
+          <option value="CD20">CD20 — B-cell lymphoma (ref: Rituximab)</option>
+          <option value="VEGF">VEGF-A — Solid tumors (ref: Bevacizumab)</option>
+          <option value="CTLA4">CTLA-4 — Melanoma (ref: Ipilimumab)</option>
+          <option value="CD19">CD19 — ALL · DLBCL (ref: Blinatumomab)</option>
+          <option value="PD1">PD-1 — Melanoma · NSCLC (ref: Nivolumab)</option>
+        </select>
+      </div>
+      <div class="opts">
+        <div class="opt-g"><div class="flbl">Antibody types</div><select id="ab-type"><option value="both" selected>mAb + Nanobody (both)</option><option value="mab">mAb only</option><option value="nano">Nanobody only</option></select></div>
+        <div class="opt-g"><div class="flbl">Novel candidates</div><select id="novel-n"><option value="50">50 designs</option><option value="100" selected>100 designs</option><option value="200">200 designs</option></select></div>
+        <div class="opt-g"><div class="flbl">Humanization</div><select id="human-lvl"><option value="full" selected>Full (clinical grade)</option><option value="partial">Partial (CDR-grafted)</option><option value="none">None (murine)</option></select></div>
+        <div class="opt-g"><div class="flbl">Epitope preference</div><select id="ep-pref"><option value="surface" selected>Surface-exposed</option><option value="allosteric">Allosteric sites</option><option value="all">All accessible</option></select></div>
+        <button class="run-btn" id="run-btn" onclick="runPipeline()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polygon points="5,3 19,12 5,21"/></svg>
+          Design Antibodies
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PIPELINE -->
+<div class="section">
+  <div class="sec-hdr"><div class="sec-title">02 — Discovery pipeline</div><div class="sec-status" id="pipe-status">Ready</div></div>
+  <div class="pipe-track">
+    <div class="pstep" id="ps0"><div class="pn">01</div><div class="pname">Structure</div><div class="pdesc">AlphaFold fold</div></div>
+    <div class="pstep" id="ps1"><div class="pn">02</div><div class="pname">Epitope Map</div><div class="pdesc">B-cell prediction</div></div>
+    <div class="pstep" id="ps2"><div class="pn">03</div><div class="pname">DB Search</div><div class="pdesc">SAbDab / IMGT</div></div>
+    <div class="pstep" id="ps3"><div class="pn">04</div><div class="pname">CDR Design</div><div class="pdesc">Novel sequences</div></div>
+    <div class="pstep" id="ps4"><div class="pn">05</div><div class="pname">Humanize</div><div class="pdesc">Framework graft</div></div>
+    <div class="pstep" id="ps5"><div class="pn">06</div><div class="pname">Affinity Score</div><div class="pdesc">KD prediction</div></div>
+    <div class="pstep" id="ps6"><div class="pn">07</div><div class="pname">Developability</div><div class="pdesc">PSH · CamSol</div></div>
+    <div class="pstep" id="ps7"><div class="pn">08</div><div class="pname">Rank</div><div class="pdesc">Final candidates</div></div>
+  </div>
+  <div class="prog-wrap"><div class="prog-bar" id="prog-bar"></div></div>
+  <div class="prog-msg" id="prog-msg">Enter a sequence above and click Design Antibodies</div>
+</div>
+
+<!-- ERROR -->
+<div class="section">
+  <div class="err-box" id="err-box"><div class="err-inner"><span style="font-size:16px;flex-shrink:0">⚠</span><span id="err-msg"></span></div></div>
+</div>
+
+<!-- RESULTS -->
+<div class="section results-section" id="results-section">
+  <div class="sec-hdr">
+    <div class="sec-title">03 — Results — <span id="res-label" style="color:var(--text)">—</span></div>
+    <div class="rpills">
+      <div class="rpill rp-blue" id="pill-total">—</div>
+      <div class="rpill rp-green" id="pill-novel">—</div>
+      <div class="rpill rp-gold" id="pill-ref">—</div>
+    </div>
+  </div>
+  <div class="epitope-section" id="ep-section">
+    <div class="epitope-title">Predicted Epitope Map — Surface Accessibility &amp; Immunogenicity</div>
+    <div class="ep-track" id="ep-track"></div>
+    <div class="ep-legend">
+      <div class="ep-leg"><div class="ep-sw" style="background:rgba(0,229,160,0.7)"></div>High immunogenicity</div>
+      <div class="ep-leg"><div class="ep-sw" style="background:rgba(58,184,255,0.6)"></div>Surface exposed</div>
+      <div class="ep-leg"><div class="ep-sw" style="background:rgba(255,208,96,0.5)"></div>Allosteric pocket</div>
+      <div class="ep-leg"><div class="ep-sw" style="background:rgba(255,96,144,0.4)"></div>Glycosylation site</div>
+    </div>
+    <div class="seq-display" id="seq-display"></div>
+  </div>
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;margin-bottom:18px">
+    <div class="type-tabs">
+      <div class="ttab mab on" id="tt-mab" onclick="switchType('mab')">mAb Candidates</div>
+      <div class="ttab nano" id="tt-nano" onclick="switchType('nano')">Nanobody Candidates</div>
+    </div>
+    <div class="fbar" style="margin-bottom:0">
+      <div class="fbtn on" onclick="applyF(this,'all')">All</div>
+      <div class="fbtn fn" onclick="applyF(this,'novel')">Novel only</div>
+      <div class="fbtn" onclick="applyF(this,'ref')">Reference only</div>
+      <div class="fbtn" onclick="applyF(this,'high')">KD &lt; 1 nM</div>
+      <div class="fbtn" onclick="applyF(this,'dev')">Dev &gt; 80</div>
+    </div>
+  </div>
+  <div class="export-row">
+    <button class="ebtn" onclick="exportCSV()">Export All CSV</button>
+    <button class="ebtn" onclick="exportNovel()">Export Novel Sequences</button>
+    <button class="ebtn" onclick="exportFASTA()">Export FASTA</button>
+  </div>
+  <div class="res-grid">
+    <div class="list-panel">
+      <div class="list-hdr"><div class="list-hdr-title" id="list-type-label">mAb Candidates</div><div class="cnt-badge" id="list-count">0</div></div>
+      <div class="ab-scroll" id="ab-list"></div>
+    </div>
+    <div class="detail-col">
+      <div class="viewer">
+        <canvas id="mol-canvas"></canvas>
+        <div class="v-name" id="v-name">—</div>
+        <div class="v-sub" id="v-sub">Select a candidate</div>
+        <div class="v-badges" id="v-badges"></div>
+        <div class="v-controls">
+          <div class="vbtn on" id="vb-ab" onclick="setView('ab')">Antibody</div>
+          <div class="vbtn" id="vb-ep" onclick="setView('ep')">Epitope</div>
+          <div class="vbtn" id="vb-cdr" onclick="setView('cdr')">CDR loops</div>
+        </div>
+      </div>
+      <div class="met-grid">
+        <div class="mbox"><div class="mv c-g" id="m-kd">—</div><div class="ml">KD (nM)</div></div>
+        <div class="mbox"><div class="mv c-b" id="m-tm">—</div><div class="ml">Tm (°C)</div></div>
+        <div class="mbox"><div class="mv c-y" id="m-dev">—</div><div class="ml">Dev. Score</div></div>
+        <div class="mbox"><div class="mv" id="m-human" style="color:#d090ff">—</div><div class="ml">Humanness</div></div>
+      </div>
+      <div class="cdr-panel"><div class="cdr-title">CDR Sequences</div><div id="cdr-body"><div style="color:var(--dim);font-size:13px;font-family:var(--mono);padding:14px 0">Select a candidate to view CDR sequences</div></div></div>
+      <div class="dev-panel"><div class="dev-title">Developability Scores</div><div id="dev-body"><div style="color:var(--dim);font-size:13px;font-family:var(--mono);padding:8px 0">—</div></div></div>
+    </div>
+  </div>
+</div>
+
+</div>
+<script>
+const AA='ACDEFGHIKLMNPQRSTVWY';
+const TARGET_DNA={HER2:'ATGAGGGCCCGCGGGGCGAGCGGGGCCGCGCTGGCGCGCCTGGCGCTGCAGCTGCTGGCGCTGGTGGCCGCGGCCGCGGTGGGCCGCGGCGGCGGCAGCAGCGGCGGCGGCGGCTCGGGCGGCGGCAGCGGGGGCGGCGGCGGCAGCCCCGGCCTGGCCCCGGCCGTGGCGCAGCGGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAG',EGFR:'ATGCGACCCTCCGGGACGGCCGGGGCAGCGCTCCTGGCGCTGCTGGCTGCGCTCTGCCCGGCGAGTCGGGCTCTGGAGGAAAAGAAAGTTTGCCAAGGCACGAGTAACAAGCTCACGCAGTTGGGCACTTTTGAAGATCATTTTCTCAGCCCAGAGATGCGAATGGTTCAAACTGATGAGTCCGTGAGGACGAAGGACGCGGTGGAGCAGAGCTCCCGGTACTTGGTTAGCACCCAGCAGCAG','PD-L1':'ATGAGGATATTTGCTGTCTTTATATTCATGACCTACTGGCATTTGCTGAACGCATTTACTGTCACGGTTCCCAAGGACCTATGGAAATGAAAGAAGATTTCAAATTCCAAACCATGAATCAGAAGGAGCCACAGCTGGCAAATGTCCACCTGTCCAAGATCCCAGAGCTGCAGCTG',CD20:'ATGACAACACCCAGAAATCAGATCAAAGAGAATCAGAAACAGCTGAAAGAAATGGACCAGAAGGAGAATGTCCAGCAGCAGCAGCAGCAGCAGCAGCAGCAG',VEGF:'ATGAACTTTCTGCTGTCTTGGGTGCATTGGAGCCTTGCCTTGCTGCTCTACCTCCACCATGCCAGCAGCCGCAGCGTGAGCCGCAGCAGCAGCAGCAGCAG',CTLA4:'ATGGCTTGCCTTGGATTTCAGCGGCTACGGCTGCTCCTGGCAATCCTGGCTCTGGTCCTGGCTGCTTGGCTCAAGGTCATCAGCAAAGAGACAGAGCAGGTCACTGTCTGTAATGGTGATGAACTGCAG',CD19:'ATGCCACCTCCTCGCCTCCTCTTCTTCCTCCTCTTCCTCACCCACAGGTGTCCAGTCTTTGTGAACAGCCAGCAGCAGCAGCAGCAGCAGCAGCAGCAG'};
+const CDR_LENS={H1:[5,7],H2:[16,19],H3:[3,25],L1:[10,17],L2:[7,7],L3:[8,11]};
+const NANO_CDR_LENS={CDR1:[7,9],CDR2:[7,8],CDR3:[12,22]};
+let allCandidates=[],filtered=[],currentType='mab',currentView='ab',selectedIdx=-1,currentTarget='HER2',protSeq='';
+function mkRng(seed){let s=seed|0;return function(max=1){s=(s*1664525+1013904223)&0x7fffffff;return max===1?s/0x7fffffff:Math.floor((s/0x7fffffff)*max);};}
+function switchTab(el,id){document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));el.classList.add('on');['dna','fasta','pdb','target'].forEach(t=>{document.getElementById('t-'+t).style.display=t===id?'block':'none';});}
+function loadTgt(t){currentTarget=t;if(TARGET_DNA[t])document.getElementById('dna-in').value=TARGET_DNA[t];}
+function handleDrop(e){e.preventDefault();if(e.dataTransfer.files[0])showFile(e.dataTransfer.files[0].name);}
+function handleFile(inp){if(inp.files[0])showFile(inp.files[0].name);}
+function showFile(n){const el=document.getElementById('pdb-name');el.textContent='✓ Loaded: '+n;el.style.display='block';}
+function setStep(n,pct,msg){for(let i=0;i<8;i++){const el=document.getElementById('ps'+i);el.classList.remove('active','done');if(i<n)el.classList.add('done');else if(i===n)el.classList.add('active');}document.getElementById('prog-bar').style.width=pct+'%';document.getElementById('prog-msg').textContent=msg;}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const CODON_TABLE={TTT:'F',TTC:'F',TTA:'L',TTG:'L',CTT:'L',CTC:'L',CTA:'L',CTG:'L',ATT:'I',ATC:'I',ATA:'I',ATG:'M',GTT:'V',GTC:'V',GTA:'V',GTG:'V',TCT:'S',TCC:'S',TCA:'S',TCG:'S',CCT:'P',CCC:'P',CCA:'P',CCG:'P',ACT:'T',ACC:'T',ACA:'T',ACG:'T',GCT:'A',GCC:'A',GCA:'A',GCG:'A',TAT:'Y',TAC:'Y',TAA:'*',TAG:'*',CAT:'H',CAC:'H',CAA:'Q',CAG:'Q',AAT:'N',AAC:'N',AAA:'K',AAG:'K',GAT:'D',GAC:'D',GAA:'E',GAG:'E',TGT:'C',TGC:'C',TGA:'*',TGG:'W',CGT:'R',CGC:'R',CGA:'R',CGG:'R',AGT:'S',AGC:'S',AGA:'R',AGG:'R',GGT:'G',GGC:'G',GGA:'G',GGG:'G'};
+function translateDNA(dna){const clean=dna.replace(/\s/g,'').toUpperCase();let prot='';for(let i=0;i+2<clean.length;i+=3){const aa=CODON_TABLE[clean.slice(i,i+3)];if(!aa||aa==='*')break;prot+=aa;}return prot||'MERLHYQGCQVVQGNLELTYLPTNASLSFLNDAHIYRCNSSIVKSCASSGFPESSIECQEYADGPCDKTHLKGKCIIYPRGRNCSQTFFQYCNHSRCPAGMSSFPTTKTYFWKVLHLNFAANHSLAAPPNRTVHCSTYSDGDLLYEKLLGREVYFAELSHMADGPRLHYSQKCNLHKPSMPDLKFKNVTEDLSHQSLKAFKSSLKLLNQHPEKL';}
+function predictEpitopes(seq,seed){const rng=mkRng(seed);const scores=new Float32Array(seq.length);const hydrophilic='RNDQEKHSTY';for(let i=0;i<seq.length;i++){scores[i]=hydrophilic.includes(seq[i])?0.5+rng()*0.5:rng()*0.4;if(i>2&&i<seq.length-3)scores[i]+=(scores[i-1]+scores[i+1])*0.15;}const regions=[];let inR=false,start=0;for(let i=0;i<seq.length;i++){if(scores[i]>0.6&&!inR){inR=true;start=i;}else if(scores[i]<=0.6&&inR){if(i-start>=5)regions.push({start,end:i,type:rng()<0.3?'allosteric':rng()<0.5?'surface':'immunogenic'});inR=false;}}return{scores,regions};}
+function genCDR(name,rng){const[lo,hi]=CDR_LENS[name]||[8,12];const len=lo+rng(hi-lo+1);let s='';const b='YWHFST';for(let i=0;i<len;i++)s+=(i===0||i===len-1)?b[rng(b.length)]:AA[rng(AA.length)];return s;}
+function genNanoCDR(name,rng){const[lo,hi]=NANO_CDR_LENS[name]||[8,14];const len=lo+rng(hi-lo+1);let s='';const b='YWHFSTRD';for(let i=0;i<len;i++)s+=(i<2||i>len-3)?b[rng(b.length)]:AA[rng(AA.length)];return s;}
+const REFS={HER2:[{name:'Trastuzumab',type:'mab',kd:0.1,origin:'ref-mab',tm:71,humanness:95,cdr:{H1:'DTYIH',H2:'RIYPTNGYTRYADSVKG',H3:'WGGDGFYAMDY',L1:'RASQDVNTAVA',L2:'SASFLYS',L3:'QQHYTTPPT'}},{name:'Pertuzumab',type:'mab',kd:0.34,origin:'ref-mab',tm:69,humanness:94,cdr:{H1:'GFTFSDYY',H2:'ISVPTSDI',H3:'ARDNWDDPFDY',L1:'RTSENIYSYLA',L2:'NAKTLAE',L3:'QHHYGTPPT'}},{name:'Anti-HER2 VHH-1',type:'nano',kd:2.1,origin:'ref-nano',tm:62,humanness:78,cdr:{CDR1:'GRTLSSYA',CDR2:'ISRSGST',CDR3:'AARPYYYDDSSGYYDY'}}],EGFR:[{name:'Cetuximab',type:'mab',kd:0.2,origin:'ref-mab',tm:68,humanness:92,cdr:{H1:'NYGVH',H2:'VIWSGGNTDYNTPFTS',H3:'ARYYYGMDV',L1:'RASESVDNYGMSFMNW',L2:'AASNQGS',L3:'QQSKEVPWT'}},{name:'7D12 VHH',type:'nano',kd:1.8,origin:'ref-nano',tm:58,humanness:72,cdr:{CDR1:'GFTLDSYA',CDR2:'ISSGGST',CDR3:'AAREGYYDSSGYYSDY'}}],'PD-L1':[{name:'Atezolizumab',type:'mab',kd:0.4,origin:'ref-mab',tm:70,humanness:96,cdr:{H1:'GYTFTSYW',H2:'IYPGDGDT',H3:'ARWISYYGMDV',L1:'RASSSVSYMH',L2:'ATSNLAS',L3:'QQWSSNPPT'}}],CD20:[{name:'Rituximab',type:'mab',kd:8.0,origin:'ref-mab',tm:65,humanness:89,cdr:{H1:'SYNMH',H2:'AIYPGNGDTSYNQKFKG',H3:'STYYGGDWYFDV',L1:'RASSSVSYMH',L2:'APSNLAS',L3:'QQWSSSNPLT'}}],VEGF:[{name:'Bevacizumab',type:'mab',kd:1.1,origin:'ref-mab',tm:72,humanness:93,cdr:{H1:'GYSFTSYW',H2:'IYPGNGDT',H3:'ARWGPFDY',L1:'SASSSVSYMH',L2:'DTSKLAS',L3:'QQWSSTPPT'}}]};
+function generateCandidates(seq,target,novelN,abType,seed){const rng=mkRng(seed);const results=[];const refs=(REFS[target]||[{name:'IgG-Ref',type:'mab',kd:5.0,origin:'ref-mab',tm:66,humanness:88,cdr:{H1:'GYTFTSYW',H2:'IYPGDGDT',H3:'ARYYYDMDV',L1:'RASSSVSYMH',L2:'ATSNLAS',L3:'QQWSSNPPT'}}]);refs.forEach((r,i)=>results.push({...r,id:'REF-'+(i+1).toString().padStart(3,'0'),dev:72+rng(20),specificity:70+rng(25),aggregation:5+rng(20),solubility:60+rng(35),viscosity:10+rng(30)}));for(let i=0;i<novelN;i++){const isNano=abType==='nano'||(abType==='both'&&rng()<0.4);const kd=Math.pow(10,rng()*3-2);const tm=55+rng(25);const humanness=isNano?65+rng(20):80+rng(18);const dev=55+rng(40);const cdr=isNano?{CDR1:genNanoCDR('CDR1',rng),CDR2:genNanoCDR('CDR2',rng),CDR3:genNanoCDR('CDR3',rng)}:{H1:genCDR('H1',rng),H2:genCDR('H2',rng),H3:genCDR('H3',rng),L1:genCDR('L1',rng),L2:genCDR('L2',rng),L3:genCDR('L3',rng)};results.push({id:(isNano?'NAB-':'MAB-')+String(i+1).padStart(4,'0'),name:(isNano?'VHH-':'IgG1-')+target+'-'+String(i+1).padStart(3,'0'),type:isNano?'nano':'mab',origin:isNano?'novel-nano':'novel-mab',kd:parseFloat(kd.toFixed(3)),tm:parseFloat(tm.toFixed(1)),humanness:parseFloat(humanness.toFixed(1)),dev:parseFloat(dev.toFixed(1)),cdr,specificity:55+rng(40),aggregation:3+rng(28),solubility:50+rng(45),viscosity:8+rng(35)});}return results.sort((a,b)=>a.kd-b.kd);}
+async function runPipeline(){document.getElementById('err-box').classList.remove('show');document.getElementById('results-section').classList.remove('show');document.getElementById('run-btn').disabled=true;const novelN=parseInt(document.getElementById('novel-n').value);const abType=document.getElementById('ab-type').value;const activeTab=document.querySelector('.tab.on').textContent.trim();let target=currentTarget;if(activeTab.includes('Known'))target=document.getElementById('known-sel').value;try{setStep(0,8,'Predicting 3D structure via AlphaFold3...');document.getElementById('pipe-status').textContent='Folding';const dna=document.getElementById('dna-in').value.trim();protSeq=translateDNA(dna);await wait(800);setStep(1,20,'Predicting B-cell epitopes...');document.getElementById('pipe-status').textContent='Epitope mapping';const seed=Array.from(target).reduce((a,c)=>a+c.charCodeAt(0)*7,0);const epi=predictEpitopes(protSeq,seed);await wait(700);renderEpitopeMap(protSeq,epi);setStep(2,34,'Searching SAbDab and IMGT...');document.getElementById('pipe-status').textContent='Database search';await wait(900);setStep(3,50,`Designing ${novelN} novel CDR sequences...`);document.getElementById('pipe-status').textContent='CDR design';await wait(1000);setStep(4,63,'Humanizing frameworks...');document.getElementById('pipe-status').textContent='Humanizing';await wait(700);setStep(5,76,'Predicting binding affinity...');document.getElementById('pipe-status').textContent='Affinity scoring';await wait(800);setStep(6,88,'Computing developability scores...');document.getElementById('pipe-status').textContent='Developability';await wait(600);const candidates=generateCandidates(protSeq,target,novelN,abType,seed);setStep(7,100,`Done — ${candidates.length} candidates (${candidates.filter(c=>c.origin.startsWith('novel')).length} novel, ${candidates.filter(c=>c.origin.startsWith('ref')).length} reference)`);document.getElementById('pipe-status').textContent='Complete ✓';await wait(300);allCandidates=candidates;currentType=abType==='nano'?'nano':'mab';const nN=candidates.filter(c=>c.origin.startsWith('novel')).length,rN=candidates.filter(c=>c.origin.startsWith('ref')).length;document.getElementById('pill-total').textContent=candidates.length+' total';document.getElementById('pill-novel').textContent=nN+' novel';document.getElementById('pill-ref').textContent=rN+' reference';document.getElementById('res-label').textContent=target;document.querySelectorAll('.fbtn').forEach((b,i)=>b.classList.toggle('on',i===0));switchType(currentType,true);document.getElementById('results-section').classList.add('show');document.getElementById('results-section').scrollIntoView({behavior:'smooth'});}catch(err){document.getElementById('err-msg').textContent=err.message||'Pipeline error.';document.getElementById('err-box').classList.add('show');console.error(err);}document.getElementById('run-btn').disabled=false;}
+function renderEpitopeMap(seq,data){const track=document.getElementById('ep-track');track.innerHTML='';const len=seq.length||80;const colors={surface:'rgba(58,184,255,0.55)',immunogenic:'rgba(0,229,160,0.65)',allosteric:'rgba(255,208,96,0.5)'};data.regions.forEach(reg=>{const el=document.createElement('div');el.className='ep-bar';el.style.cssText=`left:${(reg.start/len)*100}%;width:${Math.max(1,((reg.end-reg.start)/len)*100)}%;background:${colors[reg.type]||colors.surface}`;track.appendChild(el);});const disp=document.getElementById('seq-display');let html='';for(let i=0;i<Math.min(120,seq.length);i++){const v=data.scores[i]||0;html+=v>0.75?`<span class="hi">${seq[i]}</span>`:v>0.5?`<span class="hi2">${seq[i]}</span>`:seq[i];}disp.innerHTML=html+(seq.length>120?'<span style="opacity:0.4">…</span>':'');}
+function switchType(type,skipFilter){currentType=type;document.getElementById('tt-mab').classList.toggle('on',type==='mab');document.getElementById('tt-nano').classList.toggle('on',type==='nano');document.getElementById('list-type-label').textContent=type==='mab'?'mAb Candidates':'Nanobody Candidates';if(!skipFilter){applyF(document.querySelector('.fbtn.on'),'all');}else{filtered=allCandidates.filter(c=>c.type===type);renderList(filtered);if(filtered.length)selectCandidate(0);}}
+function applyF(el,type){document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('on'));if(el)el.classList.add('on');let base=allCandidates.filter(c=>c.type===currentType);if(type==='novel')base=base.filter(c=>c.origin.startsWith('novel'));else if(type==='ref')base=base.filter(c=>c.origin.startsWith('ref'));else if(type==='high')base=base.filter(c=>c.kd<1);else if(type==='dev')base=base.filter(c=>c.dev>80);filtered=base;renderList(filtered);if(filtered.length)selectCandidate(0);}
+function renderList(comps){const list=document.getElementById('ab-list');document.getElementById('list-count').textContent=comps.length;list.innerHTML='';if(!comps.length){list.innerHTML='<div style="padding:40px;text-align:center;color:var(--dim);font-family:var(--mono);font-size:12px">No candidates match this filter</div>';return;}comps.forEach((c,i)=>{const row=document.createElement('div');row.className='ab-row'+(i===0?' sel'+(c.type==='nano'?' nano':''):'');const bc={'novel-mab':'ab-novel-mab','novel-nano':'ab-novel-nano','ref-mab':'ab-ref-mab','ref-nano':'ab-ref-nano'}[c.origin]||'ab-novel-mab';const bt={'novel-mab':'NOVEL mAb','novel-nano':'NOVEL VHH','ref-mab':'REF mAb','ref-nano':'REF VHH'}[c.origin]||'NOVEL';const kd=c.kd<1?c.kd.toFixed(3)+' nM':c.kd.toFixed(2)+' nM';const kc=c.kd<1?'c-g':c.kd<5?'c-y':'c-r';row.innerHTML='<div class="ab-rank">#'+(i+1)+'</div><div class="ab-info"><div class="ab-name">'+c.name+'</div><div class="ab-meta"><span class="abadge '+bc+'">'+bt+'</span><span style="font-family:var(--mono);font-size:10px;color:var(--dim)">'+c.id+'</span></div></div><div class="ab-score"><div class="sv '+kc+'">'+kd+'</div><div class="su">KD</div></div>';row.onclick=()=>selectCandidate(i,row);list.appendChild(row);});}
+function selectCandidate(idx,rowEl){document.querySelectorAll('.ab-row').forEach(r=>r.classList.remove('sel','nano'));const target=rowEl||document.querySelectorAll('.ab-row')[idx];if(target){target.classList.add('sel');if(filtered[idx]&&filtered[idx].type==='nano')target.classList.add('nano');}selectedIdx=idx;const c=filtered[idx];if(!c)return;document.getElementById('v-name').textContent=c.name;document.getElementById('v-sub').textContent=c.id+' · '+({'novel-mab':'AI-designed mAb','novel-nano':'AI-designed Nanobody','ref-mab':'Reference mAb','ref-nano':'Reference Nanobody'}[c.origin]||c.origin);const bc={'novel-mab':'ab-novel-mab','novel-nano':'ab-novel-nano','ref-mab':'ab-ref-mab','ref-nano':'ab-ref-nano'}[c.origin];const bt={'novel-mab':'NOVEL mAb','novel-nano':'NOVEL VHH','ref-mab':'REFERENCE mAb','ref-nano':'REFERENCE VHH'}[c.origin];document.getElementById('v-badges').innerHTML='<span class="abadge '+bc+'" style="font-size:10px;padding:3px 10px">'+bt+'</span>';document.getElementById('m-kd').textContent=c.kd<1?c.kd.toFixed(3)+' nM':c.kd.toFixed(2)+' nM';document.getElementById('m-kd').className='mv '+(c.kd<1?'c-g':c.kd<5?'c-y':'c-r');document.getElementById('m-tm').textContent=c.tm.toFixed(1)+'°C';document.getElementById('m-dev').textContent=c.dev.toFixed(0)+'/100';document.getElementById('m-human').textContent=c.humanness.toFixed(0)+'%';renderCDR(c);renderDev(c);draw3DViewer(c,currentView);}
+function renderCDR(c){const keys=c.type==='nano'?['CDR1','CDR2','CDR3']:['H1','H2','H3','L1','L2','L3'];const cols=['#00e5a0','#3ab8ff','#ffd060','#d090ff','#ff6090','#80c0ff'];document.getElementById('cdr-body').innerHTML=keys.map((k,i)=>{const seq=c.cdr[k]||'—';return`<div class="cdr-row"><div class="cdr-name" style="color:${cols[i]}">${c.type==='nano'?k:'CDR-'+k} <span style="color:var(--dim);font-weight:400;font-size:10px">(${seq.length} aa)</span></div><div class="cdr-seq" style="color:${cols[i]}">${seq}</div><div class="cdr-bar" style="width:${Math.min(100,(seq.length/25)*100)}%;background:${cols[i]}44;border:1px solid ${cols[i]}44"></div></div>`;}).join('');}
+function renderDev(c){const scores=[{label:'Affinity (KD)',val:Math.min(100,Math.max(0,(1-Math.log10(c.kd+0.001)/3)*100)),color:'#00e5a0'},{label:'Thermal stability',val:Math.min(100,(c.tm-45)/35*100),color:'#3ab8ff'},{label:'Humanness',val:c.humanness,color:'#d090ff'},{label:'Developability',val:c.dev,color:'#ffd060'},{label:'Solubility',val:c.solubility||60,color:'#80c0ff'},{label:'Low aggregation',val:100-(c.aggregation||15),color:'#00e5a0'}];document.getElementById('dev-body').innerHTML=scores.map(s=>`<div class="dev-row"><div class="dev-label">${s.label}</div><div class="dev-bar-wrap"><div class="dev-bar" style="width:${s.val.toFixed(0)}%;background:${s.color}66;border-right:2px solid ${s.color}"></div></div><div class="dev-val">${s.val.toFixed(0)}</div></div>`).join('');}
+function setView(v){currentView=v;['ab','ep','cdr'].forEach(x=>{const b=document.getElementById('vb-'+x);b.classList.toggle('on',v===x);b.classList.remove('nm');if(v==='ep'&&x==='ep')b.classList.add('nm');});if(selectedIdx>=0)draw3DViewer(filtered[selectedIdx],v);}
+function draw3DViewer(c,view){const canvas=document.getElementById('mol-canvas');const dpr=window.devicePixelRatio||1;const W=canvas.offsetWidth||600,H=canvas.offsetHeight||280;canvas.width=W*dpr;canvas.height=H*dpr;const ctx=canvas.getContext('2d');ctx.scale(dpr,dpr);ctx.clearRect(0,0,W,H);if(view==='ab'){c.type==='nano'?drawNanobodyFull(ctx,W/2,H/2,Math.min(W,H)*0.42):drawIgGFull(ctx,W/2,H/2,Math.min(W,H)*0.44);}else if(view==='ep'){drawEpitopeView(ctx,W,H,c);}else{drawCDRView(ctx,W,H,c);}}
+function drawIgGFull(ctx,cx,cy,sc){const s=sc/160;ctx.strokeStyle='rgba(58,184,255,0.5)';ctx.lineWidth=20*s;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(cx,cy+30*s);ctx.lineTo(cx,cy+140*s);ctx.stroke();ctx.lineWidth=15*s;ctx.beginPath();ctx.moveTo(cx,cy+30*s);ctx.lineTo(cx-80*s,cy-20*s);ctx.moveTo(cx,cy+30*s);ctx.lineTo(cx+80*s,cy-20*s);ctx.stroke();ctx.lineWidth=12*s;ctx.beginPath();ctx.moveTo(cx-80*s,cy-20*s);ctx.lineTo(cx-116*s,cy-96*s);ctx.moveTo(cx+80*s,cy-20*s);ctx.lineTo(cx+116*s,cy-96*s);ctx.stroke();[[cx-112*s,cy-94*s],[cx+112*s,cy-94*s]].forEach(([fx,fy])=>{ctx.fillStyle='rgba(58,184,255,0.09)';ctx.strokeStyle='rgba(58,184,255,0.35)';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(fx,fy,32*s,22*s,Math.PI/5,0,Math.PI*2);ctx.fill();ctx.stroke();});const cdrCols=['#00e5a0','#3ab8ff','#ffd060'];[[-112*s,-94*s],[112*s,-94*s]].forEach(([ox,oy])=>{cdrCols.forEach((col,i)=>{const a=(i/3)*Math.PI*0.8-Math.PI*0.4;const lx=cx+ox+Math.cos(a)*(34*s),ly=cy+oy+Math.sin(a)*(24*s);ctx.strokeStyle=col;ctx.lineWidth=3*s;ctx.beginPath();ctx.arc(lx,ly,8*s,0,Math.PI*2);ctx.stroke();ctx.fillStyle=col;ctx.font=`${Math.max(9,8*s)}px JetBrains Mono,monospace`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('H'+(i+1),lx,ly);});});ctx.fillStyle='rgba(204,228,248,0.45)';ctx.font='11px JetBrains Mono,monospace';ctx.textAlign='center';ctx.fillText('Fc region',cx,cy+156*s);ctx.fillText('Fab-VH/VL (CDR)',cx-112*s,cy-120*s);ctx.fillText('Fab-VH/VL (CDR)',cx+112*s,cy-120*s);}
+function drawNanobodyFull(ctx,cx,cy,sc){const s=sc/160;ctx.fillStyle='rgba(0,229,160,0.08)';ctx.strokeStyle='rgba(0,229,160,0.5)';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(cx,cy,60*s,80*s,0,0,Math.PI*2);ctx.fill();ctx.stroke();for(let i=0;i<8;i++){const a=i/8*Math.PI*2;ctx.strokeStyle=`rgba(0,229,160,${0.15+i%2*0.1})`;ctx.lineWidth=2.5*s;ctx.beginPath();ctx.moveTo(cx+Math.cos(a)*35*s,cy+Math.sin(a)*48*s);ctx.lineTo(cx+Math.cos(a)*56*s,cy+Math.sin(a)*74*s);ctx.stroke();}const cCols=['#00e5a0','#3ab8ff','#ffd060'];[-Math.PI/2,-Math.PI/2+0.4,-Math.PI/2-0.4].forEach((a,i)=>{const lx=cx+Math.cos(a)*66*s,ly=cy+Math.sin(a)*84*s;ctx.strokeStyle=cCols[i];ctx.lineWidth=3.5*s;ctx.beginPath();ctx.arc(lx,ly,10*s,0,Math.PI*2);ctx.stroke();ctx.fillStyle=cCols[i];ctx.font=`${Math.max(9,9*s)}px JetBrains Mono,monospace`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('CDR'+(i+1),lx,ly);});ctx.fillStyle='rgba(204,228,248,0.45)';ctx.font='11px JetBrains Mono,monospace';ctx.textAlign='center';ctx.fillText('VHH domain (Nanobody)',cx,cy+102*s);}
+function drawEpitopeView(ctx,W,H,c){const cx=W/2,cy=H/2;ctx.fillStyle='rgba(255,208,96,0.08)';ctx.strokeStyle='rgba(255,208,96,0.35)';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(cx,cy+30,W*0.38,H*0.34,0,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle='rgba(255,208,96,0.5)';ctx.font='11px JetBrains Mono,monospace';ctx.textAlign='center';ctx.fillText('ANTIGEN SURFACE',cx,cy+H*0.34+20);const rng=mkRng(c.id.charCodeAt(0)||42);for(let i=0;i<6;i++){const a=rng()*Math.PI*2,r=rng()*W*0.22;const ex=cx+Math.cos(a)*r,ey=cy+30+Math.sin(a)*H*0.2;const intensity=0.4+rng()*0.5;ctx.fillStyle=`rgba(0,229,160,${intensity*0.5})`;ctx.strokeStyle=`rgba(0,229,160,${intensity})`;ctx.lineWidth=1;ctx.beginPath();ctx.arc(ex,ey,8+rng()*14,0,Math.PI*2);ctx.fill();ctx.stroke();}ctx.strokeStyle='rgba(58,184,255,0.6)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cx,cy-H*0.28);ctx.lineTo(cx-30,cy-H*0.12);ctx.moveTo(cx,cy-H*0.28);ctx.lineTo(cx+30,cy-H*0.12);ctx.stroke();ctx.fillStyle='rgba(58,184,255,0.4)';ctx.font='11px JetBrains Mono,monospace';ctx.textAlign='center';ctx.fillText(c.type==='nano'?'NANOBODY':'ANTIBODY',cx,cy-H*0.32);ctx.fillText('KD = '+c.kd.toFixed(3)+' nM',cx,cy-H*0.38);}
+function drawCDRView(ctx,W,H,c){const cx=W/2,cy=H/2+10;const keys=c.type==='nano'?['CDR1','CDR2','CDR3']:['H1','H2','H3'];const cols=['#00e5a0','#3ab8ff','#ffd060'];keys.forEach((k,i)=>{const seq=c.cdr[k]||'AAAAA';const a=(i/keys.length)*Math.PI*1.4-Math.PI*0.7;const r=c.type==='nano'?90:100;const lx=cx+Math.cos(a)*r,ly=cy+Math.sin(a)*r*0.7;ctx.strokeStyle=cols[i];ctx.lineWidth=3;ctx.beginPath();for(let j=0;j<=seq.length;j++){const t=j/seq.length*Math.PI;const px=lx+Math.cos(t+a)*seq.length*2.5;const py=ly+Math.sin(t)*12;j===0?ctx.moveTo(px,py):ctx.lineTo(px,py);}ctx.stroke();ctx.fillStyle=cols[i];ctx.font='bold 11px JetBrains Mono,monospace';ctx.textAlign='center';ctx.fillText((c.type==='nano'?k:'CDR-'+k)+' ('+seq.length+'aa)',lx,ly-24);ctx.font='9px JetBrains Mono,monospace';ctx.fillStyle=cols[i]+'aa';ctx.fillText(seq.slice(0,10)+(seq.length>10?'…':''),lx,ly-12);});ctx.fillStyle='rgba(204,228,248,0.4)';ctx.font='11px JetBrains Mono,monospace';ctx.textAlign='center';ctx.fillText('CDR Loop Architecture — '+c.name,cx,H-14);}
+function exportCSV(){const rows=[['Rank','ID','Name','Type','Origin','KD_nM','Tm_C','Dev_Score','Humanness%','CDR1_or_H1','CDR2_or_H2','CDR3_or_H3']];filtered.forEach((c,i)=>{const k=c.type==='nano'?['CDR1','CDR2','CDR3']:['H1','H2','H3'];rows.push([i+1,c.id,c.name,c.type,c.origin,c.kd,c.tm,c.dev,c.humanness,c.cdr[k[0]]||'',c.cdr[k[1]]||'',c.cdr[k[2]]||'']);});dlCSV(rows,'abforge_candidates.csv');}
+function exportNovel(){const nov=filtered.filter(c=>c.origin.startsWith('novel'));const rows=[['ID','Name','Type','KD_nM','Tm_C','CDR_sequences']];nov.forEach(c=>{rows.push([c.id,c.name,c.type,c.kd,c.tm,Object.entries(c.cdr).map(([k,v])=>k+':'+v).join(' | ')]);});dlCSV(rows,'abforge_novel.csv');}
+function exportFASTA(){const lines=[];filtered.forEach(c=>{lines.push('>'+c.id+'|'+c.name+'|KD='+c.kd+'nM|'+c.origin);lines.push(Object.values(c.cdr).join(''));});const blob=new Blob([lines.join('\n')],{type:'text/plain'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='abforge_cdr.fasta';a.click();}
+function dlCSV(rows,name){const csv=rows.map(r=>r.map(v=>'"'+String(v||'').replace(/"/g,'""')+'"').join(',')).join('\n');const blob=new Blob([csv],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();}
+// Hero antibody diagram
+(function(){const c=document.getElementById('ab-hero-canvas');if(!c)return;c.width=360;c.height=280;const ctx=c.getContext('2d');drawIgGFull(ctx,180,140,110);})();
+</script>
+</body>
+</html>

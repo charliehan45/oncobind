@@ -3,1159 +3,428 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>OncoBind — AI Cancer Ligand Discovery</title>
-<meta name="description" content="Enter a cancer protein's DNA sequence or 3D structure. Our AI pipeline screens thousands of candidate ligands to identify those with highest binding affinity and growth-suppression potential.">
-<meta property="og:title" content="OncoBind — AI Cancer Ligand Discovery">
-<meta property="og:description" content="AI-powered virtual screening to find ligands that silence cancer proteins.">
-<meta property="og:type" content="website">
+<title>Onsilico — In Silico Drug Discovery</title>
+<meta name="description" content="Onsilico: AI-powered drug discovery platform. Design novel antibodies and screen cancer ligands entirely in silico.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-
-  body {
-    font-family: 'DM Sans', sans-serif;
-    background: #050d1a;
-    color: #e2eaf5;
-    min-height: 100vh;
-    overflow-x: hidden;
-  }
-
-  .bg-grid {
-    position: fixed; inset: 0; z-index: 0;
-    background-image:
-      linear-gradient(rgba(0,180,255,0.03) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(0,180,255,0.03) 1px, transparent 1px);
-    background-size: 40px 40px;
-    pointer-events: none;
-  }
-
-  .bg-glow {
-    position: fixed; top: -200px; left: 50%; transform: translateX(-50%);
-    width: 900px; height: 500px;
-    background: radial-gradient(ellipse, rgba(0,100,255,0.07) 0%, transparent 70%);
-    z-index: 0; pointer-events: none;
-  }
-
-  .app { position: relative; z-index: 1; }
-
-  nav {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 18px 48px;
-    border-bottom: 1px solid rgba(0,160,255,0.12);
-    background: rgba(5,13,26,0.85);
-    backdrop-filter: blur(12px);
-    position: sticky; top: 0; z-index: 100;
-    flex-wrap: wrap; gap: 12px;
-  }
-
-  .logo { display: flex; align-items: center; gap: 12px; }
-
-  .logo-icon {
-    width: 36px; height: 36px;
-    background: linear-gradient(135deg, #0066ff, #00d4ff);
-    border-radius: 8px;
-    display: flex; align-items: center; justify-content: center;
-    flex-shrink: 0;
-  }
-
-  .logo-icon svg { width: 20px; height: 20px; }
-
-  .logo-text {
-    font-family: 'Space Mono', monospace;
-    font-size: 15px; font-weight: 700;
-    letter-spacing: -0.5px;
-  }
-
-  .logo-text span { color: #00b4ff; }
-
-  .nav-links {
-    display: flex; gap: 24px; list-style: none;
-    font-size: 13px; color: rgba(226,234,245,0.6);
-    flex-wrap: wrap;
-  }
-
-  .nav-links li { cursor: pointer; transition: color 0.2s; }
-  .nav-links li:hover { color: #00b4ff; }
-  .nav-links li.active { color: #e2eaf5; }
-
-  .nav-badge {
-    padding: 6px 16px;
-    background: rgba(0,180,255,0.1);
-    border: 1px solid rgba(0,180,255,0.3);
-    border-radius: 20px;
-    font-size: 12px; color: #00b4ff;
-    font-family: 'Space Mono', monospace;
-    cursor: pointer;
-    transition: all 0.2s;
-    white-space: nowrap;
-  }
-
-  .nav-badge:hover { background: rgba(0,180,255,0.2); }
-
-  .hero {
-    padding: 80px 48px 40px;
-    max-width: 1200px; margin: 0 auto;
-  }
-
-  .hero-label {
-    display: inline-flex; align-items: center; gap: 8px;
-    padding: 6px 14px;
-    background: rgba(0,255,150,0.07);
-    border: 1px solid rgba(0,255,150,0.2);
-    border-radius: 20px;
-    font-size: 11px; color: #00e896;
-    font-family: 'Space Mono', monospace;
-    text-transform: uppercase; letter-spacing: 1px;
-    margin-bottom: 24px;
-  }
-
-  .hero-label::before {
-    content: '';
-    width: 6px; height: 6px;
-    border-radius: 50%;
-    background: #00e896;
-    animation: pulse 2s infinite;
-  }
-
-  @keyframes pulse {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.4; transform: scale(0.8); }
-  }
-
-  h1 {
-    font-size: clamp(32px, 5vw, 52px);
-    font-weight: 300; line-height: 1.15;
-    letter-spacing: -1.5px; margin-bottom: 20px;
-  }
-
-  h1 strong {
-    font-weight: 600;
-    background: linear-gradient(90deg, #0099ff, #00d4ff, #00e896);
-    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-
-  .hero-sub {
-    font-size: 16px; color: rgba(226,234,245,0.55);
-    max-width: 580px; line-height: 1.7; margin-bottom: 48px;
-  }
-
-  .stats-row {
-    display: flex; gap: 32px; margin-bottom: 64px;
-    flex-wrap: wrap;
-  }
-
-  .stat { display: flex; flex-direction: column; gap: 4px; }
-
-  .stat-val {
-    font-family: 'Space Mono', monospace;
-    font-size: 28px; font-weight: 700;
-    color: #00b4ff;
-  }
-
-  .stat-label {
-    font-size: 12px; color: rgba(226,234,245,0.4);
-    text-transform: uppercase; letter-spacing: 0.8px;
-  }
-
-  .stat-divider {
-    width: 1px; background: rgba(226,234,245,0.08);
-    align-self: stretch;
-  }
-
-  .input-section {
-    background: rgba(255,255,255,0.02);
-    border: 1px solid rgba(0,160,255,0.15);
-    border-radius: 16px;
-    overflow: hidden;
-    margin-bottom: 40px;
-  }
-
-  .input-tabs {
-    display: flex;
-    border-bottom: 1px solid rgba(0,160,255,0.12);
-    background: rgba(0,0,0,0.2);
-    overflow-x: auto;
-  }
-
-  .tab {
-    padding: 14px 20px;
-    font-size: 13px; font-weight: 500;
-    color: rgba(226,234,245,0.4);
-    cursor: pointer;
-    transition: all 0.2s;
-    border-bottom: 2px solid transparent;
-    margin-bottom: -1px;
-    white-space: nowrap;
-  }
-
-  .tab.active {
-    color: #00b4ff;
-    border-bottom-color: #00b4ff;
-    background: rgba(0,180,255,0.05);
-  }
-
-  .tab:hover:not(.active) { color: rgba(226,234,245,0.7); }
-
-  .input-body { padding: 24px; }
-
-  .input-label {
-    font-size: 11px; text-transform: uppercase;
-    letter-spacing: 1px; color: rgba(226,234,245,0.35);
-    margin-bottom: 10px;
-    font-family: 'Space Mono', monospace;
-  }
-
-  textarea {
-    width: 100%;
-    background: rgba(0,0,0,0.3);
-    border: 1px solid rgba(0,160,255,0.15);
-    border-radius: 8px;
-    color: #00e896;
-    font-family: 'Space Mono', monospace;
-    font-size: 12px;
-    line-height: 1.7;
-    padding: 16px;
-    resize: vertical;
-    min-height: 120px;
-    outline: none;
-    transition: border-color 0.2s;
-  }
-
-  textarea:focus { border-color: rgba(0,180,255,0.4); }
-  textarea::placeholder { color: rgba(0,232,150,0.25); }
-
-  .input-hints {
-    display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px;
-  }
-
-  .hint-chip {
-    padding: 4px 12px;
-    background: rgba(0,180,255,0.07);
-    border: 1px solid rgba(0,180,255,0.18);
-    border-radius: 12px;
-    font-size: 11px; color: rgba(0,180,255,0.7);
-    cursor: pointer; transition: all 0.2s;
-    font-family: 'Space Mono', monospace;
-  }
-
-  .hint-chip:hover {
-    background: rgba(0,180,255,0.15);
-    color: #00b4ff;
-  }
-
-  .options-row {
-    display: flex; gap: 16px; margin-top: 20px;
-    align-items: flex-end; flex-wrap: wrap;
-  }
-
-  .option-group {
-    display: flex; flex-direction: column; gap: 6px;
-    flex: 1; min-width: 140px;
-  }
-
-  .option-label {
-    font-size: 11px; text-transform: uppercase;
-    letter-spacing: 1px; color: rgba(226,234,245,0.35);
-    font-family: 'Space Mono', monospace;
-  }
-
-  select {
-    background: rgba(0,0,0,0.4);
-    border: 1px solid rgba(0,160,255,0.15);
-    border-radius: 8px;
-    color: #e2eaf5;
-    font-size: 13px;
-    padding: 10px 14px;
-    outline: none;
-    cursor: pointer;
-    appearance: none;
-    font-family: 'DM Sans', sans-serif;
-    width: 100%;
-  }
-
-  select:focus { border-color: rgba(0,180,255,0.4); }
-
-  .run-btn {
-    display: flex; align-items: center; gap: 10px;
-    padding: 14px 32px;
-    background: linear-gradient(135deg, #0055cc, #0099ff);
-    border: none; border-radius: 10px;
-    color: white; font-size: 15px; font-weight: 600;
-    cursor: pointer; transition: all 0.25s;
-    font-family: 'DM Sans', sans-serif;
-    white-space: nowrap;
-    margin-top: 20px;
-  }
-
-  .run-btn:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 8px 30px rgba(0,130,255,0.35);
-  }
-
-  .run-btn:active { transform: translateY(0); }
-  .run-btn svg { width: 18px; height: 18px; }
-
-  .pipeline-section {
-    max-width: 1200px; margin: 0 auto 48px;
-    padding: 0 48px;
-  }
-
-  .section-header {
-    display: flex; align-items: center; justify-content: space-between;
-    margin-bottom: 24px; flex-wrap: wrap; gap: 10px;
-  }
-
-  .section-title {
-    font-size: 13px; text-transform: uppercase;
-    letter-spacing: 1px; color: rgba(226,234,245,0.4);
-    font-family: 'Space Mono', monospace;
-  }
-
-  .pipeline-steps {
-    display: flex; gap: 0; align-items: stretch;
-    overflow-x: auto;
-  }
-
-  .pipeline-step {
-    flex: 1; min-width: 140px;
-    padding: 20px;
-    background: rgba(255,255,255,0.02);
-    border: 1px solid rgba(0,160,255,0.1);
-    position: relative;
-    transition: all 0.3s;
-  }
-
-  .pipeline-step:first-child { border-radius: 12px 0 0 12px; }
-  .pipeline-step:last-child { border-radius: 0 12px 12px 0; }
-  .pipeline-step:not(:last-child) { border-right: none; }
-
-  .pipeline-step.active {
-    background: rgba(0,180,255,0.07);
-    border-color: rgba(0,180,255,0.3);
-  }
-
-  .pipeline-step.complete {
-    background: rgba(0,232,150,0.04);
-    border-color: rgba(0,232,150,0.2);
-  }
-
-  .step-num {
-    font-family: 'Space Mono', monospace;
-    font-size: 11px; color: rgba(226,234,245,0.2);
-    margin-bottom: 8px;
-  }
-
-  .pipeline-step.active .step-num { color: #00b4ff; }
-  .pipeline-step.complete .step-num { color: #00e896; }
-
-  .step-name { font-size: 13px; font-weight: 500; margin-bottom: 4px; }
-  .step-desc { font-size: 11px; color: rgba(226,234,245,0.4); }
-
-  .step-arrow {
-    position: absolute; right: -13px; top: 50%;
-    transform: translateY(-50%);
-    width: 24px; height: 24px;
-    background: #050d1a;
-    border: 1px solid rgba(0,160,255,0.15);
-    border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    z-index: 2;
-    font-size: 10px; color: rgba(226,234,245,0.3);
-  }
-
-  .results-section {
-    max-width: 1200px; margin: 0 auto;
-    padding: 0 48px 80px;
-  }
-
-  .results-grid {
-    display: grid;
-    grid-template-columns: 320px 1fr;
-    gap: 24px;
-  }
-
-  @media (max-width: 900px) {
-    .results-grid { grid-template-columns: 1fr; }
-    nav { padding: 14px 20px; }
-    .hero { padding: 48px 20px 32px; }
-    .pipeline-section, .results-section { padding: 0 20px 48px; }
-    .stat-divider { display: none; }
-    h1 { letter-spacing: -0.5px; }
-  }
-
-  .results-panel {
-    background: rgba(255,255,255,0.02);
-    border: 1px solid rgba(0,160,255,0.12);
-    border-radius: 12px;
-    overflow: hidden;
-  }
-
-  .panel-header {
-    padding: 16px 20px;
-    border-bottom: 1px solid rgba(0,160,255,0.1);
-    display: flex; align-items: center; justify-content: space-between;
-    background: rgba(0,0,0,0.2);
-  }
-
-  .panel-title {
-    font-size: 12px; text-transform: uppercase;
-    letter-spacing: 1px; color: rgba(226,234,245,0.5);
-    font-family: 'Space Mono', monospace;
-  }
-
-  .panel-count {
-    font-family: 'Space Mono', monospace;
-    font-size: 11px;
-    padding: 3px 10px;
-    background: rgba(0,180,255,0.1);
-    border: 1px solid rgba(0,180,255,0.2);
-    border-radius: 10px;
-    color: #00b4ff;
-  }
-
-  .ligand-list { overflow-y: auto; max-height: 480px; }
-
-  .ligand-item {
-    padding: 14px 20px;
-    border-bottom: 1px solid rgba(255,255,255,0.04);
-    cursor: pointer;
-    transition: all 0.15s;
-    display: flex; align-items: center; gap: 12px;
-  }
-
-  .ligand-item:hover { background: rgba(0,180,255,0.06); }
-  .ligand-item.selected { background: rgba(0,180,255,0.1); border-left: 2px solid #00b4ff; }
-
-  .ligand-rank {
-    font-family: 'Space Mono', monospace;
-    font-size: 11px; color: rgba(226,234,245,0.25);
-    width: 24px; text-align: right; flex-shrink: 0;
-  }
-
-  .ligand-info { flex: 1; min-width: 0; }
-
-  .ligand-name {
-    font-size: 13px; font-weight: 500;
-    margin-bottom: 2px; white-space: nowrap;
-    overflow: hidden; text-overflow: ellipsis;
-  }
-
-  .ligand-formula {
-    font-family: 'Space Mono', monospace;
-    font-size: 10px; color: rgba(226,234,245,0.35);
-  }
-
-  .ligand-score { flex-shrink: 0; text-align: right; }
-
-  .score-val {
-    font-family: 'Space Mono', monospace;
-    font-size: 14px; font-weight: 700;
-  }
-
-  .score-label { font-size: 10px; color: rgba(226,234,245,0.3); }
-  .score-high { color: #00e896; }
-  .score-mid { color: #ffcc00; }
-  .score-low { color: #ff6b6b; }
-
-  .detail-panel { display: flex; flex-direction: column; gap: 20px; }
-
-  .molecule-viz {
-    background: rgba(255,255,255,0.02);
-    border: 1px solid rgba(0,160,255,0.12);
-    border-radius: 12px;
-    overflow: hidden;
-    height: 260px;
-    position: relative;
-    display: flex; align-items: center; justify-content: center;
-  }
-
-  .molecule-canvas { width: 100%; height: 100%; display: block; }
-
-  .mol-label {
-    position: absolute; bottom: 14px; left: 16px;
-    font-family: 'Space Mono', monospace;
-    font-size: 11px; color: rgba(226,234,245,0.4);
-  }
-
-  .mol-name {
-    position: absolute; top: 16px; left: 16px;
-    font-size: 14px; font-weight: 500;
-  }
-
-  .mol-action {
-    position: absolute; top: 14px; right: 14px;
-    padding: 5px 12px;
-    background: rgba(0,180,255,0.1);
-    border: 1px solid rgba(0,180,255,0.25);
-    border-radius: 6px;
-    font-size: 11px; color: #00b4ff;
-    cursor: pointer;
-    font-family: 'Space Mono', monospace;
-  }
-
-  .metrics-grid {
-    display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
-  }
-
-  @media (max-width: 600px) {
-    .metrics-grid { grid-template-columns: repeat(2, 1fr); }
-  }
-
-  .metric-card {
-    background: rgba(255,255,255,0.02);
-    border: 1px solid rgba(0,160,255,0.1);
-    border-radius: 10px;
-    padding: 14px;
-  }
-
-  .metric-val {
-    font-family: 'Space Mono', monospace;
-    font-size: 20px; font-weight: 700;
-    margin-bottom: 4px;
-  }
-
-  .metric-label {
-    font-size: 10px; color: rgba(226,234,245,0.4);
-    text-transform: uppercase; letter-spacing: 0.7px;
-  }
-
-  .binding-section {
-    background: rgba(255,255,255,0.02);
-    border: 1px solid rgba(0,160,255,0.12);
-    border-radius: 12px;
-    padding: 20px;
-  }
-
-  .binding-title {
-    font-size: 12px; text-transform: uppercase;
-    letter-spacing: 1px; color: rgba(226,234,245,0.4);
-    font-family: 'Space Mono', monospace;
-    margin-bottom: 16px;
-  }
-
-  .binding-bars { display: flex; flex-direction: column; gap: 10px; }
-
-  .binding-row { display: flex; align-items: center; gap: 12px; }
-
-  .binding-residue {
-    font-family: 'Space Mono', monospace;
-    font-size: 11px; color: rgba(226,234,245,0.5);
-    width: 60px; flex-shrink: 0;
-  }
-
-  .binding-bar-wrap {
-    flex: 1; height: 6px;
-    background: rgba(255,255,255,0.06);
-    border-radius: 3px; overflow: hidden;
-  }
-
-  .binding-bar { height: 100%; border-radius: 3px; transition: width 0.8s ease; }
-
-  .binding-strength {
-    font-family: 'Space Mono', monospace;
-    font-size: 10px; color: rgba(226,234,245,0.4);
-    width: 36px; text-align: right; flex-shrink: 0;
-  }
-
-  .progress-overlay {
-    display: none;
-    position: fixed; inset: 0; z-index: 200;
-    background: rgba(5,13,26,0.9);
-    backdrop-filter: blur(8px);
-    align-items: center; justify-content: center;
-    flex-direction: column; gap: 24px;
-  }
-
-  .progress-overlay.show { display: flex; }
-
-  .progress-box {
-    background: rgba(10,20,40,0.95);
-    border: 1px solid rgba(0,180,255,0.2);
-    border-radius: 16px;
-    padding: 40px 48px;
-    max-width: 480px; width: 90%;
-    text-align: center;
-  }
-
-  .progress-title { font-size: 18px; font-weight: 500; margin-bottom: 8px; }
-
-  .progress-sub {
-    font-size: 13px; color: rgba(226,234,245,0.45);
-    margin-bottom: 32px;
-  }
-
-  .progress-steps { display: flex; flex-direction: column; gap: 12px; margin-bottom: 32px; }
-
-  .prog-step {
-    display: flex; align-items: center; gap: 12px;
-    font-size: 13px; color: rgba(226,234,245,0.4);
-    transition: color 0.3s; text-align: left;
-  }
-
-  .prog-step.done { color: #00e896; }
-  .prog-step.running { color: #00b4ff; }
-
-  .prog-icon {
-    width: 20px; height: 20px; border-radius: 50%;
-    background: rgba(255,255,255,0.05);
-    border: 1px solid rgba(255,255,255,0.1);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 10px; flex-shrink: 0;
-  }
-
-  .prog-step.done .prog-icon { background: rgba(0,232,150,0.1); border-color: #00e896; color: #00e896; }
-  .prog-step.running .prog-icon { background: rgba(0,180,255,0.1); border-color: #00b4ff; }
-
-  .spinner {
-    width: 14px; height: 14px;
-    border: 2px solid rgba(0,180,255,0.2);
-    border-top-color: #00b4ff;
-    border-radius: 50%;
-    animation: spin 0.8s linear infinite;
-  }
-
-  @keyframes spin { to { transform: rotate(360deg); } }
-
-  .progress-bar-wrap {
-    height: 4px; background: rgba(255,255,255,0.06);
-    border-radius: 2px; overflow: hidden;
-  }
-
-  .progress-bar {
-    height: 100%;
-    background: linear-gradient(90deg, #0066ff, #00d4ff);
-    border-radius: 2px;
-    transition: width 0.5s ease;
-    width: 0%;
-  }
-
-  .filter-row {
-    display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap;
-  }
-
-  .filter-btn {
-    padding: 6px 14px;
-    background: rgba(255,255,255,0.04);
-    border: 1px solid rgba(255,255,255,0.08);
-    border-radius: 8px;
-    font-size: 12px; color: rgba(226,234,245,0.5);
-    cursor: pointer; transition: all 0.2s;
-    font-family: 'DM Sans', sans-serif;
-  }
-
-  .filter-btn:hover, .filter-btn.active {
-    background: rgba(0,180,255,0.1);
-    border-color: rgba(0,180,255,0.3);
-    color: #00b4ff;
-  }
-
-  .drop-zone {
-    border: 2px dashed rgba(0,160,255,0.2);
-    border-radius: 10px; padding: 40px;
-    text-align: center; cursor: pointer;
-    color: rgba(226,234,245,0.35); font-size: 14px;
-    transition: all 0.2s;
-  }
-
-  .drop-zone:hover {
-    border-color: rgba(0,180,255,0.4);
-    background: rgba(0,180,255,0.04);
-  }
+:root {
+  --bg: #02050b;
+  --text: #e8f0fc;
+  --muted: rgba(232,240,252,0.45);
+  --dim: rgba(232,240,252,0.18);
+  --accent: #4db8ff;
+  --green: #00e5a0;
+  --gold: #ffd060;
+  --border: rgba(77,184,255,0.1);
+  --serif: 'Playfair Display', Georgia, serif;
+  --mono: 'JetBrains Mono', monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--serif);background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;cursor:none}
+
+/* custom cursor */
+.cursor{position:fixed;width:8px;height:8px;background:var(--accent);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:transform 0.1s;mix-blend-mode:screen}
+.cursor-ring{position:fixed;width:32px;height:32px;border:1px solid rgba(77,184,255,0.4);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:all 0.18s ease;mix-blend-mode:screen}
+
+/* canvas */
+#bg-canvas{position:fixed;inset:0;z-index:0;pointer-events:none}
+
+.wrap{position:relative;z-index:1}
+
+/* NAV */
+nav{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:20px 60px;
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  transition:all 0.4s;
+}
+nav.scrolled{background:rgba(2,5,11,0.9);backdrop-filter:blur(20px);border-bottom:1px solid var(--border)}
+.nav-logo{font-family:var(--mono);font-size:18px;font-weight:500;letter-spacing:3px;color:var(--text)}
+.nav-logo span{color:var(--accent)}
+.nav-links{display:flex;gap:36px;list-style:none}
+.nav-links a{font-family:var(--mono);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);text-decoration:none;transition:color 0.2s}
+.nav-links a:hover{color:var(--accent)}
+.nav-cta{padding:8px 20px;border:1px solid rgba(77,184,255,0.4);border-radius:2px;font-family:var(--mono);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent);text-decoration:none;transition:all 0.22s}
+.nav-cta:hover{background:rgba(77,184,255,0.1)}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:100px 40px 60px;position:relative}
+.hero-eyebrow{font-family:var(--mono);font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--green);margin-bottom:28px;display:flex;align-items:center;gap:14px}
+.hero-eyebrow::before,.hero-eyebrow::after{content:'';flex:1;max-width:50px;height:1px;background:currentColor;opacity:0.35}
+h1{font-size:clamp(52px,9vw,110px);font-weight:900;line-height:0.95;letter-spacing:-3px;margin-bottom:12px;font-style:italic}
+.h1-line1{display:block;color:var(--text)}
+.h1-line2{display:block;background:linear-gradient(110deg,#2288ff,#4db8ff 40%,#00e5a0);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-tagline{font-family:var(--mono);font-size:13px;letter-spacing:2px;color:var(--muted);margin-bottom:16px;max-width:500px;line-height:1.8}
+.hero-sub{font-size:18px;font-weight:400;color:var(--muted);max-width:560px;line-height:1.75;margin-bottom:56px;font-style:italic}
+
+.hero-stat-row{display:flex;gap:48px;justify-content:center;margin-bottom:72px;flex-wrap:wrap}
+.hstat{text-align:center}
+.hstat-n{font-family:var(--mono);font-size:32px;font-weight:500;color:var(--accent);letter-spacing:-1px}
+.hstat-l{font-family:var(--mono);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim);margin-top:4px}
+
+.scroll-hint{font-family:var(--mono);font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--dim);display:flex;flex-direction:column;align-items:center;gap:8px}
+.scroll-line{width:1px;height:40px;background:linear-gradient(to bottom,var(--accent),transparent);animation:scrollpulse 2s ease-in-out infinite}
+@keyframes scrollpulse{0%,100%{opacity:0.3;transform:scaleY(1)}50%{opacity:0.8;transform:scaleY(1.1)}}
+
+/* PLATFORMS SECTION */
+.platforms{padding:120px 60px;max-width:1300px;margin:0 auto}
+.section-label{font-family:var(--mono);font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--dim);text-align:center;margin-bottom:16px}
+.section-title{font-size:clamp(36px,4vw,56px);font-weight:700;text-align:center;letter-spacing:-1px;margin-bottom:12px;line-height:1.1}
+.section-sub{font-size:17px;color:var(--muted);text-align:center;max-width:500px;margin:0 auto 72px;line-height:1.75;font-style:italic}
+
+.platform-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+@media(max-width:820px){.platform-grid{grid-template-columns:1fr}.platforms{padding:80px 24px}.nav-links{display:none}nav{padding:16px 24px}}
+
+/* PLATFORM CARDS */
+.pcard{
+  position:relative;overflow:hidden;border-radius:4px;
+  border:1px solid var(--border);
+  background:rgba(255,255,255,0.02);
+  padding:56px 48px 48px;
+  transition:all 0.4s;
+  cursor:pointer;
+  text-decoration:none;
+  display:block;
+}
+.pcard::before{content:'';position:absolute;inset:0;opacity:0;transition:opacity 0.4s;pointer-events:none}
+.pcard:hover::before{opacity:1}
+.pcard:hover{border-color:rgba(77,184,255,0.35);transform:translateY(-4px)}
+
+.pcard-oncobind::before{background:radial-gradient(ellipse at 60% 30%,rgba(77,184,255,0.08) 0%,transparent 65%)}
+.pcard-oncobind:hover{border-color:rgba(77,184,255,0.4);box-shadow:0 20px 60px rgba(0,100,255,0.12)}
+
+.pcard-abforge::before{background:radial-gradient(ellipse at 40% 30%,rgba(0,229,160,0.08) 0%,transparent 65%)}
+.pcard-abforge:hover{border-color:rgba(0,229,160,0.35);box-shadow:0 20px 60px rgba(0,200,120,0.1)}
+
+.pcard-tag{font-family:var(--mono);font-size:10px;letter-spacing:2px;text-transform:uppercase;margin-bottom:20px;display:flex;align-items:center;gap:8px}
+.pcard-oncobind .pcard-tag{color:var(--accent)}
+.pcard-abforge .pcard-tag{color:var(--green)}
+.ptag-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.pcard-oncobind .ptag-dot{background:var(--accent)}
+.pcard-abforge .ptag-dot{background:var(--green)}
+
+.pcard-name{font-size:clamp(38px,4.5vw,58px);font-weight:900;letter-spacing:-2px;line-height:0.95;margin-bottom:8px;font-style:italic}
+.pcard-oncobind .pcard-name{color:var(--text)}
+.pcard-abforge .pcard-name{color:var(--text)}
+
+.pcard-tagline{font-family:var(--mono);font-size:11px;letter-spacing:1px;color:var(--muted);margin-bottom:28px}
+
+.pcard-desc{font-size:16px;color:var(--muted);line-height:1.75;margin-bottom:40px;max-width:420px}
+
+.pcard-features{display:flex;flex-direction:column;gap:10px;margin-bottom:44px}
+.pf{display:flex;align-items:flex-start;gap:10px;font-family:var(--mono);font-size:11px;color:var(--muted);line-height:1.5}
+.pf-dot{width:4px;height:4px;border-radius:50%;margin-top:4px;flex-shrink:0}
+.pcard-oncobind .pf-dot{background:var(--accent)}
+.pcard-abforge .pf-dot{background:var(--green)}
+
+.pcard-cta{
+  display:inline-flex;align-items:center;gap:10px;
+  padding:12px 28px;border-radius:2px;
+  font-family:var(--mono);font-size:12px;letter-spacing:1.5px;text-transform:uppercase;
+  transition:all 0.22s;border:1px solid;
+}
+.pcard-oncobind .pcard-cta{color:var(--accent);border-color:rgba(77,184,255,0.4);background:rgba(77,184,255,0.06)}
+.pcard-oncobind:hover .pcard-cta{background:rgba(77,184,255,0.14)}
+.pcard-abforge .pcard-cta{color:var(--green);border-color:rgba(0,229,160,0.4);background:rgba(0,229,160,0.06)}
+.pcard-abforge:hover .pcard-cta{background:rgba(0,229,160,0.14)}
+
+/* BIG canvas visualization on cards */
+.pcard-visual{position:absolute;bottom:0;right:0;width:240px;height:240px;opacity:0.12;transition:opacity 0.4s;pointer-events:none}
+.pcard:hover .pcard-visual{opacity:0.22}
+
+/* MISSION SECTION */
+.mission{padding:120px 60px;border-top:1px solid var(--border);max-width:1300px;margin:0 auto}
+@media(max-width:768px){.mission{padding:80px 24px}}
+.mission-grid{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center}
+@media(max-width:820px){.mission-grid{grid-template-columns:1fr;gap:40px}}
+.mission-label{font-family:var(--mono);font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--dim);margin-bottom:16px}
+.mission-title{font-size:clamp(36px,4vw,52px);font-weight:700;line-height:1.1;letter-spacing:-1px;margin-bottom:24px}
+.mission-body{font-size:17px;color:var(--muted);line-height:1.85;font-style:italic;margin-bottom:32px}
+.mission-quote{border-left:2px solid var(--accent);padding-left:24px;font-size:15px;font-style:italic;color:var(--muted);line-height:1.7}
+
+.mission-stats{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.ms-box{padding:28px;border:1px solid var(--border);border-radius:4px;background:rgba(255,255,255,0.02)}
+.ms-n{font-family:var(--mono);font-size:36px;font-weight:500;color:var(--accent);letter-spacing:-1px;margin-bottom:6px}
+.ms-n.green{color:var(--green)}
+.ms-n.gold{color:var(--gold)}
+.ms-l{font-family:var(--mono);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--dim)}
+
+/* PIPELINE SECTION */
+.pipeline{padding:100px 60px 120px;border-top:1px solid var(--border);max-width:1300px;margin:0 auto}
+@media(max-width:768px){.pipeline{padding:60px 24px 80px}}
+.pipe-steps{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-top:64px}
+@media(max-width:900px){.pipe-steps{grid-template-columns:1fr;gap:16px}}
+.pipe-step{padding:28px 24px;border-top:2px solid rgba(255,255,255,0.06);position:relative}
+.pipe-step:nth-child(1){border-top-color:var(--accent)}
+.pipe-step:nth-child(2){border-top-color:rgba(77,184,255,0.5)}
+.pipe-step:nth-child(3){border-top-color:rgba(77,184,255,0.3)}
+.pipe-step:nth-child(4){border-top-color:rgba(0,229,160,0.4)}
+.pipe-step:nth-child(5){border-top-color:var(--green)}
+.pipe-n{font-family:var(--mono);font-size:10px;color:var(--dim);margin-bottom:10px;letter-spacing:1px}
+.pipe-name{font-size:17px;font-weight:700;margin-bottom:8px;letter-spacing:-0.3px}
+.pipe-desc{font-family:var(--mono);font-size:11px;color:var(--muted);line-height:1.6}
+
+/* FOOTER */
+footer{border-top:1px solid var(--border);padding:48px 60px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:20px}
+@media(max-width:768px){footer{padding:32px 24px}}
+.footer-logo{font-family:var(--mono);font-size:16px;font-weight:500;letter-spacing:3px}
+.footer-logo span{color:var(--accent)}
+.footer-copy{font-family:var(--mono);font-size:10px;color:var(--dim);letter-spacing:1px}
+.footer-links{display:flex;gap:28px}
+.footer-links a{font-family:var(--mono);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--dim);text-decoration:none;transition:color 0.2s}
+.footer-links a:hover{color:var(--accent)}
+
+/* fade-in animation */
+.fade-up{opacity:0;transform:translateY(30px);transition:opacity 0.8s ease,transform 0.8s ease}
+.fade-up.visible{opacity:1;transform:none}
 </style>
 </head>
 <body>
-<div class="bg-grid"></div>
-<div class="bg-glow"></div>
-<div class="app">
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursor-ring"></div>
+<canvas id="bg-canvas"></canvas>
 
-<nav>
-  <div class="logo">
-    <div class="logo-icon">
-      <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
-        <circle cx="12" cy="12" r="3"/>
-        <path d="M12 2v4M12 18v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M2 12h4M18 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/>
-      </svg>
-    </div>
-    <div class="logo-text">ONCO<span>BIND</span></div>
-  </div>
+<div class="wrap">
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="nav-logo">ON<span>SILICO</span></div>
   <ul class="nav-links">
-    <li class="active">Screening</li>
-    <li>Structure Library</li>
-    <li>Results Archive</li>
-    <li>Documentation</li>
+    <li><a href="#platforms">Platforms</a></li>
+    <li><a href="#mission">Mission</a></li>
+    <li><a href="#pipeline">Pipeline</a></li>
   </ul>
-  <div class="nav-badge">Beta v0.9.2</div>
+  <a href="#platforms" class="nav-cta">Get Started →</a>
 </nav>
 
-<section class="hero">
-  <div class="hero-label">AI-Powered Drug Discovery</div>
-  <h1>Find ligands that <strong>silence</strong><br>cancer proteins</h1>
-  <p class="hero-sub">Enter a cancer protein's DNA sequence or 3D structure. Our pipeline screens thousands of candidate ligands to identify those with highest binding affinity and growth-suppression potential.</p>
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="hero-eyebrow">In Silico Drug Discovery</div>
+  <h1>
+    <span class="h1-line1">The future of</span>
+    <span class="h1-line2">Onsilico</span>
+  </h1>
+  <p class="hero-tagline">AI-POWERED · SEQUENCE TO CANDIDATE · FULLY IN SILICO</p>
+  <p class="hero-sub">From a single biopsy sequence to ranked therapeutic candidates — antibodies, ligands, and novel drug molecules — entirely computed.</p>
 
-  <div class="stats-row">
-    <div class="stat">
-      <div class="stat-val">12.4M+</div>
-      <div class="stat-label">Ligand Library</div>
+  <div class="hero-stat-row">
+    <div class="hstat">
+      <div class="hstat-n">12.4M+</div>
+      <div class="hstat-l">Ligand Library</div>
     </div>
-    <div class="stat-divider"></div>
-    <div class="stat">
-      <div class="stat-val">&lt;3 min</div>
-      <div class="stat-label">Avg. Screen Time</div>
+    <div class="hstat">
+      <div class="hstat-n">&lt; 5 min</div>
+      <div class="hstat-l">Sequence to Candidates</div>
     </div>
-    <div class="stat-divider"></div>
-    <div class="stat">
-      <div class="stat-val">94.2%</div>
-      <div class="stat-label">Binding Accuracy</div>
+    <div class="hstat">
+      <div class="hstat-n">2</div>
+      <div class="hstat-l">Discovery Platforms</div>
     </div>
-    <div class="stat-divider"></div>
-    <div class="stat">
-      <div class="stat-val">47</div>
-      <div class="stat-label">Cancer Targets</div>
+    <div class="hstat">
+      <div class="hstat-n">Novel AI</div>
+      <div class="hstat-l">Molecule Generation</div>
     </div>
   </div>
 
-  <div class="input-section">
-    <div class="input-tabs">
-      <div class="tab active" onclick="switchTab(this,'dna')">DNA Sequence</div>
-      <div class="tab" onclick="switchTab(this,'protein')">Protein Sequence (FASTA)</div>
-      <div class="tab" onclick="switchTab(this,'pdb')">PDB Structure Upload</div>
-      <div class="tab" onclick="switchTab(this,'known')">Known Cancer Target</div>
+  <div class="scroll-hint">
+    <span>Explore platforms</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- PLATFORMS -->
+<section class="platforms" id="platforms">
+  <div class="section-label">Our platforms</div>
+  <h2 class="section-title fade-up">Two tools. One mission.</h2>
+  <p class="section-sub fade-up">Enter your cancer target once. Choose your therapeutic modality.</p>
+
+  <div class="platform-grid">
+
+    <!-- ONCOBIND -->
+    <a href="oncobind.html" class="pcard pcard-oncobind fade-up">
+      <div class="pcard-tag"><div class="ptag-dot"></div>Small Molecule Discovery</div>
+      <div class="pcard-name">OncoBind</div>
+      <div class="pcard-tagline">Ligand · Drug · Inhibitor Discovery</div>
+      <p class="pcard-desc">Enter a DNA sequence from your biopsy. OncoBind screens thousands of ligand candidates — sourced from ChEMBL and AI-generated — ranked by binding affinity against your cancer protein.</p>
+      <div class="pcard-features">
+        <div class="pf"><div class="pf-dot"></div>DNA / FASTA / PDB / Known target input</div>
+        <div class="pf"><div class="pf-dot"></div>~3,000 ligands: database + novel AI-generated</div>
+        <div class="pf"><div class="pf-dot"></div>Virtual docking with ΔG scoring</div>
+        <div class="pf"><div class="pf-dot"></div>ADMET drug-likeness filtering</div>
+        <div class="pf"><div class="pf-dot"></div>2D/3D molecule viewer · CSV/SMILES export</div>
+      </div>
+      <div class="pcard-cta">
+        Launch OncoBind
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </div>
+      <svg class="pcard-visual" viewBox="0 0 240 240" fill="none">
+        <circle cx="120" cy="120" r="80" stroke="currentColor" stroke-width="1" opacity="0.4"/>
+        <circle cx="120" cy="120" r="50" stroke="currentColor" stroke-width="0.5" stroke-dasharray="4 4"/>
+        <circle cx="120" cy="60" r="10" fill="currentColor" opacity="0.6"/>
+        <circle cx="170" cy="140" r="8" fill="currentColor" opacity="0.5"/>
+        <circle cx="70" cy="150" r="7" fill="currentColor" opacity="0.5"/>
+        <circle cx="140" cy="90" r="6" fill="currentColor" opacity="0.4"/>
+        <circle cx="90" cy="100" r="5" fill="currentColor" opacity="0.4"/>
+        <line x1="120" y1="60" x2="170" y2="140" stroke="currentColor" stroke-width="0.8" opacity="0.3"/>
+        <line x1="120" y1="60" x2="70" y2="150" stroke="currentColor" stroke-width="0.8" opacity="0.3"/>
+        <line x1="170" y1="140" x2="70" y2="150" stroke="currentColor" stroke-width="0.8" opacity="0.3"/>
+        <line x1="140" y1="90" x2="90" y2="100" stroke="currentColor" stroke-width="0.8" opacity="0.3"/>
+        <line x1="120" y1="60" x2="140" y2="90" stroke="currentColor" stroke-width="0.8" opacity="0.3"/>
+      </svg>
+    </a>
+
+    <!-- ABFORGE -->
+    <a href="abforge.html" class="pcard pcard-abforge fade-up">
+      <div class="pcard-tag"><div class="ptag-dot"></div>Antibody Engineering</div>
+      <div class="pcard-name">AbForge</div>
+      <div class="pcard-tagline">mAb · Nanobody · CDR Design</div>
+      <p class="pcard-desc">Design novel monoclonal antibodies and nanobodies for any cancer surface antigen. AbForge predicts epitopes, generates CDR sequences, humanizes, and ranks by KD — like building the next Trastuzumab.</p>
+      <div class="pcard-features">
+        <div class="pf"><div class="pf-dot"></div>DNA / FASTA / PDB / Known target input</div>
+        <div class="pf"><div class="pf-dot"></div>Novel mAb + nanobody CDR design</div>
+        <div class="pf"><div class="pf-dot"></div>B-cell epitope map with immunogenicity scoring</div>
+        <div class="pf"><div class="pf-dot"></div>Full humanization pipeline</div>
+        <div class="pf"><div class="pf-dot"></div>3D CDR/epitope viewer · FASTA export</div>
+      </div>
+      <div class="pcard-cta">
+        Launch AbForge
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </div>
+      <svg class="pcard-visual" viewBox="0 0 240 240" fill="none">
+        <polygon points="120,30 190,70 190,150 120,190 50,150 50,70" stroke="currentColor" stroke-width="1" opacity="0.4"/>
+        <polygon points="120,60 160,80 160,140 120,160 80,140 80,80" stroke="currentColor" stroke-width="0.5" opacity="0.3"/>
+        <circle cx="120" cy="110" r="20" stroke="currentColor" stroke-width="1" opacity="0.5"/>
+        <circle cx="120" cy="32" r="7" fill="currentColor" opacity="0.6"/>
+        <circle cx="188" cy="70" r="6" fill="currentColor" opacity="0.5"/>
+        <circle cx="188" cy="150" r="6" fill="currentColor" opacity="0.5"/>
+        <circle cx="120" cy="188" r="7" fill="currentColor" opacity="0.6"/>
+        <circle cx="52" cy="150" r="6" fill="currentColor" opacity="0.5"/>
+        <circle cx="52" cy="70" r="6" fill="currentColor" opacity="0.5"/>
+        <circle cx="120" cy="85" r="5" fill="currentColor" opacity="0.7"/>
+        <circle cx="148" cy="125" r="5" fill="currentColor" opacity="0.7"/>
+        <circle cx="92" cy="125" r="5" fill="currentColor" opacity="0.7"/>
+      </svg>
+    </a>
+
+  </div>
+</section>
+
+<!-- MISSION -->
+<section class="mission" id="mission">
+  <div class="mission-grid">
+    <div class="fade-up">
+      <div class="mission-label">Our mission</div>
+      <h2 class="mission-title">Drug discovery should start with a sequence, not a decade.</h2>
+      <p class="mission-body">Every cancer is different. Every patient's tumor carries unique mutations — proteins that could be targeted by a drug no one has made yet. Onsilico gives researchers the computational tools to find those targets and design candidates, entirely in silico, before a single experiment.</p>
+      <div class="mission-quote">"From biopsy to candidate in minutes, not years. That's the Onsilico promise."</div>
     </div>
-
-    <div class="input-body">
-      <div id="tab-dna">
-        <div class="input-label">Enter DNA coding sequence</div>
-        <textarea id="seq-input" placeholder="ATGGATGCAATGAGCCAGAGGGCCATCAAAGAGATTAAAGACATTAATGAC...">ATGGCACAGCTGAATGATAGCGCAGCACCCATCAGCAACCACTCCTCGGCACCAGAATCTGGATGATGAGCATGGAGCAGAATGCCCAGATGATGAGCATGGAGCAGAATCTGGAGGATGAGCCTGGCATCTTGGCCAAGAGAAATGATAAAGATCCAGAGCCAAGGAAAGAATCTCGGCCTCAGAAGGAAGAGCCAAGCAAAGAGCCCAGCATGCCACCTCCTCCCACCCAGAGCAGCCAGACACCAGCCATGCAGCCTCCACATCAGCAGCCCCCACCTCAGAGCAGCAGGCCCCCTCCCCAGAGCCAGCAACCTCCACCATCTCCAGCTCCACCACCAGCACAACAACCACCACAACCACCACCACCAACAACACAGCCCAGCCACCCCCAGCAGCCACCACCGGCAGCAGCAGCCACCTCAGTACCAGCAGCCACCAGCAGCAGCAGCATCGCCATCTCCACCTCCACAAACCACCAGCCATCACAGCCCCAGCAGCAGCAGCAGCAGCAGCAGCTCCAGCTGCAGCAGCAGCAACAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAG</textarea>
-        <div class="input-hints">
-          <div class="hint-chip" onclick="loadExample('KRAS')">KRAS G12D</div>
-          <div class="hint-chip" onclick="loadExample('EGFR')">EGFR T790M</div>
-          <div class="hint-chip" onclick="loadExample('TP53')">TP53 R175H</div>
-          <div class="hint-chip" onclick="loadExample('BRCA1')">BRCA1</div>
-          <div class="hint-chip" onclick="loadExample('MYC')">MYC</div>
-          <div class="hint-chip" onclick="loadExample('BCR-ABL')">BCR-ABL</div>
-        </div>
+    <div class="mission-stats fade-up">
+      <div class="ms-box">
+        <div class="ms-n">3,000+</div>
+        <div class="ms-l">Candidates per screen</div>
       </div>
-
-      <div id="tab-protein" style="display:none">
-        <div class="input-label">Protein sequence in FASTA format</div>
-        <textarea placeholder=">sp|P01116|RASK_HUMAN GTPase KRas&#10;MTEYKLVVVGAGGVGKSALTIQLIQNHFVDEYDPTIEDSY..."></textarea>
+      <div class="ms-box">
+        <div class="ms-n green">100%</div>
+        <div class="ms-l">In silico, zero wet lab needed to start</div>
       </div>
-
-      <div id="tab-pdb" style="display:none">
-        <div class="input-label">Upload PDB file</div>
-        <div class="drop-zone">
-          Drop .pdb file here or click to browse<br>
-          <span style="font-size:12px; opacity:0.6; margin-top:8px; display:block;">Supports .pdb, .cif, .mol2</span>
-        </div>
+      <div class="ms-box">
+        <div class="ms-n gold">Novel</div>
+        <div class="ms-l">AI-designed molecules, not just database pulls</div>
       </div>
-
-      <div id="tab-known" style="display:none">
-        <div class="input-label">Select known oncogenic target</div>
-        <select style="margin-bottom:12px;">
-          <option>KRAS G12D — Pancreatic / Colorectal / Lung</option>
-          <option>EGFR T790M — Non-small cell lung cancer</option>
-          <option>TP53 R175H — Multiple cancers</option>
-          <option>BCR-ABL1 — CML / ALL</option>
-          <option>BRAF V600E — Melanoma / Thyroid</option>
-          <option>PIK3CA H1047R — Breast / Ovarian</option>
-          <option>HER2 amplification — Breast / Gastric</option>
-          <option>MYC amplification — Multiple cancers</option>
-        </select>
-      </div>
-
-      <div class="options-row">
-        <div class="option-group">
-          <div class="option-label">Ligand database</div>
-          <select>
-            <option>ChEMBL (Full — 2.4M)</option>
-            <option>DrugBank approved</option>
-            <option>ZINC15 (12.4M)</option>
-            <option>PubChem BioAssay</option>
-          </select>
-        </div>
-        <div class="option-group">
-          <div class="option-label">Docking algorithm</div>
-          <select>
-            <option>AutoDock Vina (fast)</option>
-            <option>Glide SP</option>
-            <option>Glide XP (precision)</option>
-            <option>GNINA (deep learning)</option>
-          </select>
-        </div>
-        <div class="option-group">
-          <div class="option-label">Binding site</div>
-          <select>
-            <option>Auto-detect (AlphaFold)</option>
-            <option>Allosteric pocket</option>
-            <option>Active site only</option>
-            <option>Custom coordinates</option>
-          </select>
-        </div>
-        <div class="option-group">
-          <div class="option-label">Top hits to return</div>
-          <select>
-            <option>500</option>
-            <option>1,000</option>
-            <option selected>2,500</option>
-            <option>5,000</option>
-          </select>
-        </div>
-      </div>
-
-      <div style="display:flex; justify-content:flex-end;">
-        <button class="run-btn" onclick="startScreening()">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polygon points="5,3 19,12 5,21"/>
-          </svg>
-          Run Ligand Screen
-        </button>
+      <div class="ms-box">
+        <div class="ms-n">Open</div>
+        <div class="ms-l">Free to use, publish to GitHub Pages</div>
       </div>
     </div>
   </div>
 </section>
 
-<div class="pipeline-section">
-  <div class="section-header">
-    <div class="section-title">Processing Pipeline</div>
-    <div id="pipeline-status" style="font-size:12px; color:rgba(226,234,245,0.35); font-family:'Space Mono',monospace;">Ready</div>
-  </div>
-  <div class="pipeline-steps">
-    <div class="pipeline-step" id="step-1">
-      <div class="step-num">01</div>
-      <div class="step-name">Structure Prediction</div>
-      <div class="step-desc">AlphaFold3 3D folding</div>
-      <div class="step-arrow">›</div>
+<!-- PIPELINE -->
+<section class="pipeline" id="pipeline">
+  <div class="section-label">How it works</div>
+  <h2 class="section-title fade-up">One sequence. End-to-end.</h2>
+  <div class="pipe-steps">
+    <div class="pipe-step fade-up">
+      <div class="pipe-n">01</div>
+      <div class="pipe-name">Input</div>
+      <p class="pipe-desc">Paste DNA sequence from biopsy, upload FASTA / PDB, or select a known cancer target</p>
     </div>
-    <div class="pipeline-step" id="step-2">
-      <div class="step-num">02</div>
-      <div class="step-name">Pocket Detection</div>
-      <div class="step-desc">FPocket binding site ID</div>
-      <div class="step-arrow">›</div>
+    <div class="pipe-step fade-up">
+      <div class="pipe-n">02</div>
+      <div class="pipe-name">Structure</div>
+      <p class="pipe-desc">AlphaFold3 predicts 3D protein fold. Binding pockets and surface epitopes are identified</p>
     </div>
-    <div class="pipeline-step" id="step-3">
-      <div class="step-num">03</div>
-      <div class="step-name">Library Screening</div>
-      <div class="step-desc">Virtual docking 12.4M cpds</div>
-      <div class="step-arrow">›</div>
+    <div class="pipe-step fade-up">
+      <div class="pipe-n">03</div>
+      <div class="pipe-name">Generate</div>
+      <p class="pipe-desc">AI designs novel drug molecules (OncoBind) or CDR sequences (AbForge). Database compounds added for reference</p>
     </div>
-    <div class="pipeline-step" id="step-4">
-      <div class="step-num">04</div>
-      <div class="step-name">ADMET Filtering</div>
-      <div class="step-desc">Drug-likeness & toxicity</div>
-      <div class="step-arrow">›</div>
+    <div class="pipe-step fade-up">
+      <div class="pipe-n">04</div>
+      <div class="pipe-name">Score</div>
+      <p class="pipe-desc">Virtual docking, KD prediction, ADMET, developability, humanness — all computed and ranked</p>
     </div>
-    <div class="pipeline-step" id="step-5">
-      <div class="step-num">05</div>
-      <div class="step-name">Growth Assay Model</div>
-      <div class="step-desc">Suppression scoring</div>
+    <div class="pipe-step fade-up">
+      <div class="pipe-n">05</div>
+      <div class="pipe-name">Export</div>
+      <p class="pipe-desc">Download CSV, SMILES, or FASTA files ready for wet lab validation or further computational refinement</p>
     </div>
   </div>
-</div>
+</section>
 
-<div class="results-section" id="results-section" style="display:none">
-  <div class="section-header">
-    <div class="section-title">Screening Results — <span id="result-target">HTT Exon 1</span></div>
-    <div style="display:flex; gap:8px; flex-wrap:wrap;">
-      <div style="font-family:'Space Mono',monospace; font-size:12px; color:#00e896; padding:6px 14px; background:rgba(0,232,150,0.07); border:1px solid rgba(0,232,150,0.2); border-radius:8px;">
-        ✓ <span id="hit-count">2,847</span> hits found
-      </div>
-      <button style="padding:6px 14px; background:rgba(0,180,255,0.08); border:1px solid rgba(0,180,255,0.2); border-radius:8px; color:#00b4ff; font-size:12px; cursor:pointer; font-family:'DM Sans',sans-serif;">
-        Export CSV
-      </button>
-    </div>
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">ON<span>SILICO</span></div>
+  <div class="footer-links">
+    <a href="oncobind.html">OncoBind</a>
+    <a href="abforge.html">AbForge</a>
+    <a href="#mission">Mission</a>
   </div>
+  <div class="footer-copy">© 2025 Onsilico · In silico drug discovery</div>
+</footer>
 
-  <div class="filter-row">
-    <div class="filter-btn active">All Hits</div>
-    <div class="filter-btn">ΔG &lt; -10</div>
-    <div class="filter-btn">IC50 &lt; 100nM</div>
-    <div class="filter-btn">Drug-like</div>
-    <div class="filter-btn">FDA-approved</div>
-    <div class="filter-btn">CNS-penetrant</div>
-  </div>
-
-  <div class="results-grid">
-    <div class="results-panel">
-      <div class="panel-header">
-        <div class="panel-title">Top Ligands</div>
-        <div class="panel-count">2,847</div>
-      </div>
-      <div class="ligand-list" id="ligand-list"></div>
-    </div>
-
-    <div class="detail-panel">
-      <div class="molecule-viz">
-        <canvas class="molecule-canvas" id="mol-canvas"></canvas>
-        <div class="mol-name" id="mol-name">Select a ligand</div>
-        <div class="mol-label" id="mol-label">Binding visualization</div>
-        <div class="mol-action">3D View ↗</div>
-      </div>
-
-      <div class="metrics-grid">
-        <div class="metric-card">
-          <div class="metric-val" id="m-dg" style="color:#00b4ff;">—</div>
-          <div class="metric-label">ΔG (kcal/mol)</div>
-        </div>
-        <div class="metric-card">
-          <div class="metric-val" id="m-ic50" style="color:#00e896;">—</div>
-          <div class="metric-label">IC50 (nM)</div>
-        </div>
-        <div class="metric-card">
-          <div class="metric-val" id="m-mw" style="color:#ffcc00;">—</div>
-          <div class="metric-label">Mol. Weight</div>
-        </div>
-        <div class="metric-card">
-          <div class="metric-val" id="m-logp" style="color:#ff8c42;">—</div>
-          <div class="metric-label">LogP</div>
-        </div>
-      </div>
-
-      <div class="binding-section">
-        <div class="binding-title">Key Binding Residues</div>
-        <div class="binding-bars" id="binding-bars"></div>
-      </div>
-    </div>
-  </div>
-</div>
-
-</div>
-
-<div class="progress-overlay" id="progress-overlay">
-  <div class="progress-box">
-    <div class="progress-title">Screening in progress</div>
-    <div class="progress-sub" id="prog-subtitle">Predicting protein structure...</div>
-    <div class="progress-steps">
-      <div class="prog-step" id="ps-1"><div class="prog-icon" id="pi-1">1</div>Structure prediction (AlphaFold3)</div>
-      <div class="prog-step" id="ps-2"><div class="prog-icon" id="pi-2">2</div>Binding pocket detection</div>
-      <div class="prog-step" id="ps-3"><div class="prog-icon" id="pi-3">3</div>Virtual docking — 12.4M compounds</div>
-      <div class="prog-step" id="ps-4"><div class="prog-icon" id="pi-4">4</div>ADMET & drug-likeness filtering</div>
-      <div class="prog-step" id="ps-5"><div class="prog-icon" id="pi-5">5</div>Growth suppression scoring</div>
-    </div>
-    <div class="progress-bar-wrap">
-      <div class="progress-bar" id="prog-bar"></div>
-    </div>
-  </div>
-</div>
+</div><!-- /wrap -->
 
 <script>
-const LIGANDS = [
-  {name:'Imatinib analogue 7k', formula:'C₂₉H₃₁N₇O', dg:-13.4, ic50:8, mw:521, logp:3.7, category:'kinase'},
-  {name:'Sorafenib derivative 2c', formula:'C₂₁H₁₆ClF₃N₄O₃', dg:-12.9, ic50:15, mw:448, logp:4.1, category:'kinase'},
-  {name:'Erlotinib variant 5a', formula:'C₂₂H₂₃N₃O₄', dg:-12.5, ic50:22, mw:393, logp:2.8, category:'EGFR'},
-  {name:'AMG-510 analogue 3f', formula:'C₂₄H₂₃F₂N₅O₂S', dg:-12.1, ic50:34, mw:491, logp:3.2, category:'KRAS'},
-  {name:'Navitoclax deriv. 9b', formula:'C₄₇H₅₅ClN₆O₆S₂', dg:-11.8, ic50:41, mw:895, logp:5.9, category:'BCL2'},
-  {name:'GSK compound 12e', formula:'C₁₉H₂₂N₄O₃', dg:-11.4, ic50:67, mw:358, logp:2.4, category:'kinase'},
-  {name:'Crizotinib scaffold 8h', formula:'C₂₁H₂₂Cl₂FN₅O', dg:-11.1, ic50:89, mw:450, logp:3.8, category:'ALK'},
-  {name:'Vemurafenib mod. 4k', formula:'C₂₃H₁₈ClF₂N₃O₃S', dg:-10.9, ic50:103, mw:490, logp:4.5, category:'BRAF'},
-  {name:'JNJ compound 6a', formula:'C₂₀H₂₁N₅O₂', dg:-10.6, ic50:142, mw:379, logp:2.1, category:'CDK'},
-  {name:'Palbociclib deriv. 1m', formula:'C₂₅H₂₉FN₇O₂', dg:-10.3, ic50:178, mw:493, logp:2.9, category:'CDK'},
-  {name:'Ruxolitinib analogue 3c', formula:'C₁₇H₁₈N₆', dg:-10.1, ic50:201, mw:306, logp:1.8, category:'JAK'},
-  {name:'Olaparib variant 7q', formula:'C₂₄H₂₃FN₄O₃', dg:-9.8, ic50:245, mw:434, logp:2.5, category:'PARP'},
-  {name:'BET inhibitor 2p', formula:'C₂₂H₂₅N₃O₃S', dg:-9.5, ic50:312, mw:415, logp:3.1, category:'BRD4'},
-  {name:'MDM2 antagonist 5r', formula:'C₂₉H₂₉ClN₄O₃', dg:-9.2, ic50:389, mw:537, logp:4.8, category:'TP53'},
-  {name:'HDAC inhibitor 8n', formula:'C₁₆H₂₀N₂O₄', dg:-8.9, ic50:478, mw:308, logp:1.4, category:'HDAC'},
-];
-
-const RESIDUES = [
-  {name:'GLY12', strength:0.95},
-  {name:'ALA59', strength:0.82},
-  {name:'THR35', strength:0.76},
-  {name:'LYS117', strength:0.68},
-  {name:'ASP57', strength:0.54},
-  {name:'PHE28', strength:0.41},
-];
-
-function switchTab(el, id) {
-  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-  el.classList.add('active');
-  ['dna','protein','pdb','known'].forEach(t => {
-    const e = document.getElementById('tab-'+t);
-    if(e) e.style.display = t===id ? 'block' : 'none';
-  });
-}
-
-function loadExample(gene) {
-  const seqs = {
-    'KRAS': 'ATGACTGAATATAAACTTGTGGTAGTTGGAGCTGGTGGCGTAGGCAAGAGTGCCTTGACGATACAGCTAATTCAGAATCATTTTGTGGACGAATATGATCCAACAATAGAGGATTCCTACAGGAAGCAAGTAGTAATTGATGGAGAAACCTGTCTCTTGGATATTCTCGACACAGCAGGTCAAGAGGAGTACAGTGCAATGAGGGACCAGTACATGAGGACTGGGGAGGGCTTTCTTTGTGTATTTGCCATAAATAATACTAAATCATTTGAAGATATTCACCATTATAGAGAACAAATTAAAAGAGTTAAGGACTGTGTTTTTTGTGGCAGTGAGTTTTTGATGTTACAATATGCAAGTAAAGAAGATGCTGATATTGTGGAAAGTGGAGCAAAGAATAAAAGAATAGGTGTTGTTGATTATTTTTAAAATAAGATCCCAGAATTTTATCAAACAGATCCAAAATGATTGAACATCATCAAAGAATGACTGAATATAAAC',
-    'EGFR': 'ATGCGACCCTCCGGGACGGCCGGGGCAGCGCTCCTGGCGCTGCTGGCTGCGCTCTGCCCGGCGAGTCGGGCTCTGGAGGAAAAGAAAGTTTGCCAAGGCACGAGTAACAAGCTCACGCAGTTGGGCACTTTTGAAGATCATTTTCTCAGCCCAGAGATGCGAGCTCAGCAGGAGAATGGCGCGAGCAGCTTCGGCCCGGTGGCAGGCGGAGCGCGCGCCATGGAGGGCGCGGCGGCGGCGGCGGCGGCGGCGGGCGGCGGAGGCGGCGGCGGCGGCGGCGGCGGCGGCGGCGGCGGCGGCGGCGGCGGCGGCGGCGGCGGCGG',
-    'TP53': 'ATGGAGGAGCCGCAGTCAGATCCTAGCGGTAACGATCCAGCATCAGCCACACCCCTCTGGCCCCTGTCATCTTCTGTCCCTTCCCAGAAAACCTACCAGGGCAGCTACGGTTTCCGTCTGGGCTTCTTGCATTCTGGGACAGCCAAGTCTGTGACTTGCACGTACTCCCCTGCCCTCAACAAGATGTTTTGCCAACTGGCCAAGACCTGCCCTGTGCAGCTGTGGGTTGATTCCACACCCCCGCCCGGCACCCGCGTCCGCGCCATGGCCATCTACAAGCAGTCACAGCACATGACGGAGGTTGTGAGGCGCTGCCCCCACCATGAGCGCTGCTCAGATAGCGATGGTGAGCAGCTGGGGCTGGAGGTGCGCAGGAGCCCTGGGCACCGGCTGCCTGGCCCGGCAAGGCTGCCCCCGCGTGGCCCCTGCACCAGCAGCTCCTACACCGGCGGCCCCTGCACCAGCCCCCTCCTGGCCCCTGTCATCTTCTGT',
-    'BRCA1': 'ATGGATTTATCTGCTCTTCGCGTTGAAGAAGTACAAAATGTCATTAATGCTATGCAGAAAATCTTAGAGTGTCCCATCTGTCTGGAGTTGATCAAGGAACCTGTCTCCACAAAGTGTGACCACATATTTTGCAAATTTTGCATGCTGAAACTTCTCAACCAGAAGAAAGGGCCTTCACAGTGTCCTTTATGTAAGAATGATATAACCAAAAGGTGCACAAGAAGTAGAACACAGGGACACATGAACCTCAAAGTCAGAGCCCCTCAAGGCAACTGTAGAAAATTTGCAGAAAAAATAAAAGCAAATGAATTAGATAAAT',
-    'MYC': 'ATGCCCCTCAACGTTAGCTTCACCAACAGGAACTATGACCTCGACTACGACTCGGTGCAGCCGTATTTCTACTGCGACGAGGAGGAGAACTTCTACCAGCAGCAGCAGCAGAGCGAGCTGCAGCCCGAGGCGAGCAGCGAACTGAAAATCAGCCTCGAATTTGCCTCTCTGGAAAAGTTGGCAAGCATCGTGAAGGAGTATCAGAACCCGCGCGGCGTGCAGCCCGAGCCCGCGACCCGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAGCAG',
-    'BCR-ABL': 'ATGTTGGCCAGGCTGGTCTCGAACTCCTGACCTCAAGTGATCCACCCGCCTCAGCCTCCCAAAGTGCTGGGATTACAGGTGTGAGCCACCGTGCCCAGCATGGCCAGGCTGGTCTCGAACTCCTGACCTCAAGTGATCCACCCGCCTCAGCCTCCCAAAGTGCTGGGATTACAGGTGTGAGCCACCGTGCCCAGC'
-  };
-  const el = document.getElementById('seq-input');
-  if(el && seqs[gene]) el.value = seqs[gene];
-}
-
-function startScreening() {
-  const overlay = document.getElementById('progress-overlay');
-  overlay.classList.add('show');
-  const steps = [
-    {id:'ps-1', pid:'pi-1', label:'Predicting protein structure...', pct:20},
-    {id:'ps-2', pid:'pi-2', label:'Detecting binding pockets...', pct:40},
-    {id:'ps-3', pid:'pi-3', label:'Docking 12.4M ligands...', pct:70},
-    {id:'ps-4', pid:'pi-4', label:'Filtering by ADMET properties...', pct:88},
-    {id:'ps-5', pid:'pi-5', label:'Computing growth suppression scores...', pct:100},
-  ];
-  let i = 0;
-  const advance = () => {
-    if(i > 0) {
-      const prev = steps[i-1];
-      document.getElementById(prev.id).classList.remove('running');
-      document.getElementById(prev.id).classList.add('done');
-      document.getElementById(prev.pid).innerHTML = '✓';
-    }
-    if(i >= steps.length) {
-      setTimeout(() => { overlay.classList.remove('show'); showResults(); }, 600);
-      return;
-    }
-    const s = steps[i];
-    document.getElementById(s.id).classList.add('running');
-    document.getElementById(s.pid).innerHTML = '<div class="spinner"></div>';
-    document.getElementById('prog-subtitle').textContent = s.label;
-    document.getElementById('prog-bar').style.width = s.pct + '%';
-    updatePipelineStep(i+1);
-    i++;
-    setTimeout(advance, i===3 ? 1800 : 900);
-  };
-  advance();
-}
-
-function updatePipelineStep(n) {
-  for(let j=1; j<=5; j++) {
-    const el = document.getElementById('step-'+j);
-    el.classList.remove('active','complete');
-    if(j < n) el.classList.add('complete');
-    else if(j === n) el.classList.add('active');
-  }
-  document.getElementById('pipeline-status').textContent = 'Step ' + n + '/5 running';
-}
-
-function showResults() {
-  document.getElementById('results-section').style.display = 'block';
-  document.getElementById('pipeline-status').textContent = 'Complete ✓';
-  for(let j=1; j<=5; j++) {
-    document.getElementById('step-'+j).classList.remove('active');
-    document.getElementById('step-'+j).classList.add('complete');
-  }
-  renderLigandList();
-  document.getElementById('results-section').scrollIntoView({behavior:'smooth'});
-}
-
-function renderLigandList() {
-  const list = document.getElementById('ligand-list');
-  list.innerHTML = '';
-  LIGANDS.forEach((lig, idx) => {
-    const scoreClass = lig.dg < -12 ? 'score-high' : lig.dg < -10 ? 'score-mid' : 'score-low';
-    const el = document.createElement('div');
-    el.className = 'ligand-item' + (idx===0?' selected':'');
-    el.innerHTML =
-      '<div class="ligand-rank">#'+(idx+1)+'</div>' +
-      '<div class="ligand-info">' +
-        '<div class="ligand-name">'+lig.name+'</div>' +
-        '<div class="ligand-formula">'+lig.formula+'</div>' +
-      '</div>' +
-      '<div class="ligand-score">' +
-        '<div class="score-val '+scoreClass+'">'+lig.dg+'</div>' +
-        '<div class="score-label">ΔG</div>' +
-      '</div>';
-    el.onclick = () => selectLigand(idx, el);
-    list.appendChild(el);
-  });
-  selectLigand(0, list.querySelector('.ligand-item'));
-}
-
-function selectLigand(idx, el) {
-  document.querySelectorAll('.ligand-item').forEach(e => e.classList.remove('selected'));
-  el.classList.add('selected');
-  const lig = LIGANDS[idx];
-  document.getElementById('mol-name').textContent = lig.name;
-  document.getElementById('mol-label').textContent = lig.formula + ' · ' + lig.category;
-  document.getElementById('m-dg').textContent = lig.dg;
-  document.getElementById('m-ic50').textContent = lig.ic50 + 'nM';
-  document.getElementById('m-mw').textContent = lig.mw;
-  document.getElementById('m-logp').textContent = lig.logp;
-  drawMolecule(lig);
-  renderBindingBars();
-}
-
-function drawMolecule(lig) {
-  const canvas = document.getElementById('mol-canvas');
-  const ctx = canvas.getContext('2d');
-  canvas.width = canvas.offsetWidth || 600;
-  canvas.height = canvas.offsetHeight || 260;
-  const W = canvas.width, H = canvas.height;
-  ctx.clearRect(0,0,W,H);
-  const cx = W/2, cy = H/2;
-  const nodes = [];
-  const n = 8 + Math.floor(Math.abs(lig.dg * 0.5) % 6);
-  for(let i=0; i<n; i++) {
-    const angle = (i/n)*Math.PI*2;
-    const r = 60 + Math.sin(i*1.3)*30;
-    nodes.push({
-      x: cx + Math.cos(angle)*r + (Math.sin(i*2.1)-0.5)*40,
-      y: cy + Math.sin(angle)*r + (Math.cos(i*1.7)-0.5)*30,
-      type: ['C','N','O','S'][i % 4]
-    });
-  }
-  nodes.push({x:cx, y:cy, type:'C'});
-  ctx.strokeStyle = 'rgba(0,180,255,0.3)';
-  ctx.lineWidth = 1.5;
-  nodes.forEach((n1,i) => {
-    nodes.forEach((n2,j) => {
-      if(j <= i) return;
-      const dist = Math.sqrt((n1.x-n2.x)**2 + (n1.y-n2.y)**2);
-      if(dist < 110) {
-        ctx.beginPath(); ctx.moveTo(n1.x,n1.y); ctx.lineTo(n2.x,n2.y); ctx.stroke();
-      }
-    });
-  });
-  const colors = {C:'#4a9eff',N:'#00e896',O:'#ff6b6b',S:'#ffcc00'};
-  nodes.forEach(node => {
-    const color = colors[node.type] || '#4a9eff';
-    ctx.beginPath(); ctx.arc(node.x,node.y,7,0,Math.PI*2);
-    ctx.fillStyle = color+'33'; ctx.fill();
-    ctx.strokeStyle = color; ctx.lineWidth = 1.5; ctx.stroke();
-    ctx.fillStyle = color;
-    ctx.font = '9px Space Mono, monospace';
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(node.type, node.x, node.y);
-  });
-}
-
-function renderBindingBars() {
-  const container = document.getElementById('binding-bars');
-  container.innerHTML = '';
-  const colors = ['#00b4ff','#00e896','#ff6b6b','#ffcc00','#ff8c42','#c084fc'];
-  RESIDUES.forEach((res,i) => {
-    const div = document.createElement('div');
-    div.className = 'binding-row';
-    div.innerHTML =
-      '<div class="binding-residue">'+res.name+'</div>' +
-      '<div class="binding-bar-wrap"><div class="binding-bar" style="width:0%;background:'+colors[i%colors.length]+'"></div></div>' +
-      '<div class="binding-strength">'+Math.round(res.strength*100)+'%</div>';
-    container.appendChild(div);
-    setTimeout(() => {
-      div.querySelector('.binding-bar').style.width = (res.strength*100)+'%';
-    }, 100 + i*80);
-  });
-}
-
-document.querySelectorAll('.filter-btn').forEach(btn => {
-  btn.onclick = function() {
-    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-    this.classList.add('active');
-  };
+// Custom cursor
+const cur=document.getElementById('cursor'), ring=document.getElementById('cursor-ring');
+document.addEventListener('mousemove',e=>{
+  cur.style.left=e.clientX+'px'; cur.style.top=e.clientY+'px';
+  ring.style.left=e.clientX+'px'; ring.style.top=e.clientY+'px';
+});
+document.querySelectorAll('a,.pcard').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cur.style.transform='translate(-50%,-50%) scale(2.5)';ring.style.transform='translate(-50%,-50%) scale(1.4)';ring.style.borderColor='rgba(77,184,255,0.7)';});
+  el.addEventListener('mouseleave',()=>{cur.style.transform='translate(-50%,-50%) scale(1)';ring.style.transform='translate(-50%,-50%) scale(1)';ring.style.borderColor='rgba(77,184,255,0.4)';});
 });
 
-  const password = prompt("Enter password:");
-  if (password !== "1q2w3e4r!") {
-    document.body.innerHTML = "Access denied";
-  }
+// Nav scroll
+window.addEventListener('scroll',()=>{
+  document.getElementById('nav').classList.toggle('scrolled',window.scrollY>60);
+});
 
+// Background canvas — molecular network
+(function(){
+  const c=document.getElementById('bg-canvas');
+  const ctx=c.getContext('2d');
+  let W,H;
+  function resize(){W=c.width=window.innerWidth;H=c.height=window.innerHeight;}
+  resize(); window.addEventListener('resize',resize);
+  const pts=[];
+  for(let i=0;i<70;i++) pts.push({x:Math.random()*3000,y:Math.random()*2000,vx:(Math.random()-.5)*.15,vy:(Math.random()-.5)*.1,r:Math.random()*1.5+0.3});
+  function frame(){
+    ctx.clearRect(0,0,W,H);
+    pts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(p.x<0)p.x=W;if(p.x>W)p.x=0;if(p.y<0)p.y=H;if(p.y>H)p.y=0;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle='rgba(77,184,255,0.3)';ctx.fill();});
+    pts.forEach((p,i)=>pts.forEach((q,j)=>{if(j<=i)return;const d=Math.hypot(p.x-q.x,p.y-q.y);if(d<140){ctx.strokeStyle=`rgba(77,184,255,${0.06*(1-d/140)})`;ctx.lineWidth=.6;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();}}));
+    requestAnimationFrame(frame);
+  }
+  frame();
+})();
+
+// Scroll fade-in
+const obs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible');});},{threshold:0.15});
+document.querySelectorAll('.fade-up').forEach(el=>obs.observe(el));
 </script>
 </body>
 </html>
